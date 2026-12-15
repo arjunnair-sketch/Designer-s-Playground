@@ -1,0 +1,687 @@
+[
+  {
+    "id": "skill-hyperframes-pack",
+    "data": {
+      "type": "skill",
+      "title": "HyperFrames skill pack",
+      "url": "https://github.com/heygen-com/hyperframes",
+      "location": "Install from github.com/heygen-com/hyperframes",
+      "summary": "Nine skills for making video from HTML: the render contract, the CLI, about 450 ready-made blocks, media sourcing, Figma import, porting from Remotion, rebuilding a reference video, live slideshows and proven episode styles.",
+      "useWhen": "Building or rendering any HyperFrames film, pulling Figma frames into motion, or recreating the feel of a reference video.",
+      "tags": [
+        "video",
+        "hyperframes",
+        "motion",
+        "figma"
+      ],
+      "availability": "install"
+    }
+  },
+  {
+    "id": "skill-pantheon",
+    "data": {
+      "type": "skill",
+      "title": "Pantheon design system",
+      "url": "https://www.figma.com/design/l8qALS4HQUMbSTyP8BTGRL",
+      "location": "Plugin: pantheon-design-system",
+      "summary": "Applies Petpooja's Pantheon system: brand blue #1770ee, Inter, Pantheon tokens, and real library components in Figma instead of redrawn shapes.",
+      "useWhen": "Any UI, mockup, Figma file, banner, deck or document that should look like Petpooja.",
+      "tags": [
+        "pantheon",
+        "design system",
+        "figma",
+        "brand"
+      ],
+      "availability": "plugin"
+    }
+  },
+  {
+    "id": "skill-emil-design-eng",
+    "data": {
+      "type": "skill",
+      "title": "Emil Kowalski design engineering",
+      "url": "https://emilkowal.ski/skill",
+      "location": "Install from emilkowal.ski/skill",
+      "summary": "Emil Kowalski's approach to UI polish: component design, when and how to animate, and the small details that make software feel good.",
+      "useWhen": "Polishing an interactive prototype, choosing easing and timing, or checking whether an animation earns its place.",
+      "tags": [
+        "motion",
+        "ui polish",
+        "prototyping"
+      ],
+      "availability": "install"
+    }
+  },
+  {
+    "id": "skill-product-playbook",
+    "data": {
+      "type": "skill",
+      "title": "Product leadership playbook",
+      "url": "",
+      "location": "Plugin: petpooja-product-leadership-playbook",
+      "summary": "How product work runs at Petpooja: roadmaps, PRDs and concept notes (Razorpay-style template), reviews, trackers, handoffs and adoption dashboards.",
+      "useWhen": "Writing or reviewing a PRD or concept note, planning a roadmap, setting KPIs or preparing a product review.",
+      "tags": [
+        "product",
+        "prd",
+        "process"
+      ],
+      "availability": "plugin"
+    }
+  },
+  {
+    "id": "skill-design-plugin",
+    "data": {
+      "type": "skill",
+      "title": "Design plugin (critique, handoff, UX copy, accessibility)",
+      "url": "",
+      "location": "Plugin: design",
+      "summary": "Structured design critique, developer handoff specs, UX copy review, WCAG 2.1 AA audits, design-system audits and research synthesis.",
+      "useWhen": "Before a review or handoff: critique a screen, write the spec sheet, check contrast and touch targets, or tighten microcopy.",
+      "tags": [
+        "critique",
+        "handoff",
+        "accessibility",
+        "ux copy"
+      ],
+      "availability": "plugin"
+    }
+  },
+  {
+    "id": "skill-video-production",
+    "data": {
+      "type": "skill",
+      "title": "Video production playbook",
+      "url": "",
+      "location": "Petpooja Design Hub · skills/video-production",
+      "summary": "The team's way of making product films: brief, storyboard and approval stops, Magnific narration, music and effects, a HyperFrames build, review checks and delivery, with the house rules for sound, motion and colour learned on the MerchantApp film. Also turns a screen recording of review notes into a change list.",
+      "useWhen": "Any request for a launch film, explainer, what's-new video, reel, promo or App Store preview, or when someone sends a recording with changes to a cut.",
+      "tags": [
+        "video",
+        "film",
+        "hyperframes",
+        "magnific",
+        "workflow"
+      ],
+      "hubPath": "skills/video-production/",
+      "availability": "hub"
+    }
+  },
+  {
+    "id": "skill-product-video",
+    "data": {
+      "type": "skill",
+      "title": "Product video playbook (end to end)",
+      "url": "",
+      "location": "Petpooja Design Hub · skills/product-video",
+      "summary": "One self-contained playbook for making a product video from the product's real screens: the brief and voice brief, story and storyboard, four approval stops, which tool to use when (Figma, HyperFrames, Magnific, ffmpeg) with a fallback for each, working with helper agents and other sessions, the animation style, narration, music and sound effects, the checks before delivery and the change loop. Written after the MerchantApp launch film.",
+      "useWhen": "Making any product video, film, reel or motion piece (launch, walkthrough, what's new, explainer, promo, App Store preview, social cut), its voiceover, music or effects, or acting on notes about a cut. It works outside Petpooja too: Petpooja's own house narrator, demo brand, logos and POSS outro are in the video production playbook and assets/.",
+      "tags": [
+        "video",
+        "film",
+        "narration",
+        "sound",
+        "motion",
+        "workflow"
+      ],
+      "hubPath": "skills/product-video/",
+      "availability": "hub"
+    }
+  },
+  {
+    "id": "skill-harvest",
+    "data": {
+      "type": "skill",
+      "title": "Harvest (save a project to the hub)",
+      "url": "",
+      "location": "Petpooja Design Hub · skills/harvest",
+      "summary": "Turns a finished project into reviewed, reusable knowledge: reads the brief, review notes and feedback, proposes playbook rules, a project card, assets and catalog entries, stops for approval, then prepares a pull request for the design lead.",
+      "useWhen": "At the end of any project others should learn from, or when someone says \"save this to the hub\".",
+      "tags": [
+        "hub",
+        "workflow",
+        "knowledge"
+      ],
+      "hubPath": "skills/harvest/",
+      "availability": "hub"
+    }
+  },
+  {
+    "id": "skill-library",
+    "data": {
+      "type": "skill",
+      "title": "Design library (find what we already have)",
+      "url": "",
+      "location": "Petpooja Design Hub · skills/library",
+      "summary": "Searches the hub's catalog of playbooks, final assets, past projects, videos and reference sites at the start of a design task, opens what matches, and says how to reach anything that lives elsewhere.",
+      "useWhen": "Starting any Petpooja design task, or asking \"what do we have for…\".",
+      "tags": [
+        "hub",
+        "library",
+        "search"
+      ],
+      "hubPath": "skills/library/",
+      "availability": "hub"
+    }
+  },
+  {
+    "id": "project-merchantapp-film",
+    "data": {
+      "type": "project",
+      "title": "MerchantApp launch film",
+      "url": "https://claude.ai/artifact/KMBCapSmFVDmZRa8Xftw55",
+      "location": "Petpooja Design Hub · projects/merchantapp-launch-film",
+      "summary": "Launch film for the MerchantApp revamp, from brief to final: storyboards, narration and score made in Magnific, built and rendered in HyperFrames. v15 is the final cut (narrated by Meera Joshi); a 45-second features cut exists too.",
+      "useWhen": "Starting any new product film. Read its card for what to reuse and what to avoid, then follow the video-production playbook.",
+      "tags": [
+        "film",
+        "merchantapp",
+        "hyperframes"
+      ],
+      "products": [
+        "merchant-app"
+      ],
+      "status": "Done",
+      "hubPath": "projects/merchantapp-launch-film/",
+      "availability": "hub"
+    }
+  },
+  {
+    "id": "project-token-display-v6",
+    "data": {
+      "type": "project",
+      "title": "Token Display Version 6 (Glass)",
+      "url": "https://claude.ai/artifact/Le6DmnGB8rWBvpQcGvSMpG",
+      "location": "AP/token-display/tds-app/token-display-version-6-final.html",
+      "summary": "Customer token TV redesign in a dark glass look, readable from 20 ft, with settings including Billing station. Developer copy and handoff doc delivered.",
+      "useWhen": "Any token display, order-status board or TV-screen work. Read the handoff doc before changing behaviour.",
+      "tags": [
+        "token display",
+        "tv",
+        "handoff"
+      ],
+      "products": [
+        "token-display-system"
+      ],
+      "status": "Done",
+      "availability": "link"
+    }
+  },
+  {
+    "id": "project-token-display-v5",
+    "data": {
+      "type": "project",
+      "title": "Token Display Version 5 (Simple)",
+      "url": "https://claude.ai/artifact/7V2q7HFbedj7LT1MZZDBKz",
+      "location": "AP/token-display/tds-app/versions",
+      "summary": "Version 1's board with a neutral style layer, DM Sans, a pickup-counter switch and festive animations that switch on by date from a 2026–2030 calendar.",
+      "useWhen": "Token display change requests, festive animations, or a lighter alternative to the Glass look.",
+      "tags": [
+        "token display",
+        "festive",
+        "tv"
+      ],
+      "products": [
+        "token-display-system"
+      ],
+      "status": "Done",
+      "availability": "link"
+    }
+  },
+  {
+    "id": "project-zomato-offline-alert",
+    "data": {
+      "type": "project",
+      "title": "Zomato offline alert",
+      "url": "https://www.figma.com/design/bLxW34Ra8ZbbUv8sfchrJL?node-id=9094-45162",
+      "location": "AP/zomato-offline-alert",
+      "summary": "Pantheon Pop Up for the critical 'outlet is offline on Zomato' alert: a component set with four states, Electron and Android frames, and an HTML prototype.",
+      "useWhen": "Designing aggregator alerts or any critical Pop Up on POS.",
+      "tags": [
+        "pos",
+        "alert",
+        "pantheon"
+      ],
+      "products": [
+        "electron-poss",
+        "android-poss"
+      ],
+      "status": "In review",
+      "availability": "link"
+    }
+  },
+  {
+    "id": "project-billing-release-notes",
+    "data": {
+      "type": "project",
+      "title": "Billing release notes",
+      "url": "",
+      "location": "AP/billing-release-notes",
+      "summary": "In-product release notes for POSS billing: a Pop Up that morphs into a sidebar card, a side drawer, and a What's New archive. Built as HTML on a dashboard replica and in Figma with Pantheon components.",
+      "useWhen": "Announcing features inside the product, or building on the POSS dashboard replica. Read the folder's CLAUDE.md first.",
+      "tags": [
+        "billing",
+        "release notes",
+        "pantheon"
+      ],
+      "products": [
+        "billing"
+      ],
+      "status": "",
+      "availability": "local-only"
+    }
+  },
+  {
+    "id": "asset-poss-outro",
+    "data": {
+      "type": "asset",
+      "title": "POSS logo animation (film outro)",
+      "url": "",
+      "location": "Petpooja Design Hub · assets/outro",
+      "summary": "The POSS logo animation with its own sting: the 1080 × 1920 original and a 16:9 version on a white 1920 × 1080 frame. 5 seconds.",
+      "useWhen": "Ending any Petpooja product film, reel or promo. The logo screen shows the logo only.",
+      "tags": [
+        "logo",
+        "outro",
+        "film",
+        "brand"
+      ],
+      "hubPath": "assets/outro/",
+      "availability": "hub"
+    }
+  },
+  {
+    "id": "asset-logos",
+    "data": {
+      "type": "asset",
+      "title": "Petpooja and product logos",
+      "url": "",
+      "location": "Petpooja Design Hub · assets/logos",
+      "summary": "Petpooja wordmark parts and the Attendo, Finance, Inventory and Marketing Automation logos as SVG (Figma node 6348:2178). The Zomato and Swiggy marks are kept out of the public repository: ask the design lead.",
+      "useWhen": "Any film, banner or mockup that shows Petpooja products or aggregator integrations. Use these before drawing or lettering a logo.",
+      "tags": [
+        "logo",
+        "brand",
+        "svg"
+      ],
+      "hubPath": "assets/logos/",
+      "availability": "hub"
+    }
+  },
+  {
+    "id": "asset-film-fonts",
+    "data": {
+      "type": "asset",
+      "title": "Film display fonts",
+      "url": "",
+      "location": "Petpooja Design Hub · assets/fonts",
+      "summary": "Inter Tight, Instrument Serif and Inter variable as WOFF2 (Open Font License): the display type of the MerchantApp film.",
+      "useWhen": "Display type in films and promos. Product UI stays in Inter, as Pantheon says.",
+      "tags": [
+        "fonts",
+        "type",
+        "film"
+      ],
+      "hubPath": "assets/fonts/",
+      "availability": "hub"
+    }
+  },
+  {
+    "id": "asset-narrator-voices",
+    "data": {
+      "type": "asset",
+      "title": "Narrator references",
+      "url": "",
+      "location": "local-only/voices on the design lead's Mac (kept out of the public repository)",
+      "summary": "The house narrator, Meera Joshi (Magnific voice 223), reading the whole MerchantApp script at the house settings, and a casting sample of the alternative, Priya Kapoor (229).",
+      "useWhen": "Choosing or briefing a narrator for a product film.",
+      "tags": [
+        "voice",
+        "narration",
+        "film",
+        "sound"
+      ],
+      "availability": "local-only"
+    }
+  },
+  {
+    "id": "video-merchantapp-features-45s",
+    "data": {
+      "type": "video",
+      "title": "MerchantApp features cut (45 s)",
+      "url": "",
+      "location": "AP/merchant-app-film/features-45s/renders/merchant-app-features-45s.mp4",
+      "summary": "App-only 44.6-second cut of the MerchantApp features.",
+      "useWhen": "Social posts, store listings or any slot capped at 45 seconds.",
+      "tags": [
+        "film",
+        "merchantapp",
+        "short"
+      ],
+      "products": [
+        "merchant-app"
+      ],
+      "availability": "local-only"
+    }
+  },
+  {
+    "id": "video-tds-whats-new-4k",
+    "data": {
+      "type": "video",
+      "title": "Token Display What's New film (4K)",
+      "url": "",
+      "location": "AP/videos/tds-whats-new/out/tds-whats-new-4k.mp4",
+      "summary": "53.5-second Remotion film walking through five new Token Display settings, in black and dark grey with a light-yellow light. Fourth cut, awaiting review.",
+      "useWhen": "Explaining the Token Display settings, or as a reference for a settings walkthrough film.",
+      "tags": [
+        "film",
+        "token display",
+        "remotion"
+      ],
+      "products": [
+        "token-display-system"
+      ],
+      "availability": "local-only"
+    }
+  },
+  {
+    "id": "video-merchantapp-film-v15",
+    "data": {
+      "type": "video",
+      "title": "MerchantApp launch film (final, v15)",
+      "url": "",
+      "location": "AP/merchant-app-film/v10/renders/merchant-app-film-v15.mp4",
+      "summary": "85-second launch film: India-map opening, one brand-blue palette, Delhi Darbar demo data, Meera Joshi's narration and the Lyria score, ending on the POSS logo animation.",
+      "useWhen": "Showing the MerchantApp story, or as the house reference for tone, voice and pacing in product films.",
+      "tags": [
+        "film",
+        "merchantapp",
+        "launch"
+      ],
+      "products": [
+        "merchant-app"
+      ],
+      "availability": "local-only"
+    }
+  },
+  {
+    "id": "youtube-verge-io-2026",
+    "data": {
+      "type": "youtube",
+      "title": "The Verge: Google I/O 2026 keynote supercut",
+      "url": "https://youtu.be/OMhKgQmeMhI",
+      "location": "",
+      "summary": "35-minute keynote cut where the explaining happens on the stage screen behind the speakers. Used as the pacing and type reference for the MerchantApp launch film.",
+      "useWhen": "Planning a keynote-style product film, or kinetic type that explains on a big screen.",
+      "tags": [
+        "launch film",
+        "keynote",
+        "motion"
+      ],
+      "availability": "link"
+    }
+  },
+  {
+    "id": "site-studiothink",
+    "data": {
+      "type": "site",
+      "title": "Studio Think",
+      "url": "https://studiothink.framer.website",
+      "location": "",
+      "summary": "Portfolio reference: warm paper, ink and a pastel highlighter, with fonts, colour, animation and a response on every click.",
+      "useWhen": "A personal or studio site that should feel bold but calm, with playful click interactions.",
+      "tags": [
+        "portfolio",
+        "interaction",
+        "framer"
+      ],
+      "availability": "link"
+    }
+  },
+  {
+    "id": "site-hoffen",
+    "data": {
+      "type": "site",
+      "title": "Hoffen",
+      "url": "https://hoffen.framer.website",
+      "location": "",
+      "summary": "Portfolio reference: warm off-white with a mauve accent, condensed Libre Caslon with Roboto Mono, and an arch-cropped portrait.",
+      "useWhen": "An editorial serif-plus-mono type pairing or a calm portfolio layout.",
+      "tags": [
+        "portfolio",
+        "typography",
+        "framer"
+      ],
+      "availability": "link"
+    }
+  },
+  {
+    "id": "site-nitro",
+    "data": {
+      "type": "site",
+      "title": "Nitro",
+      "url": "https://nitro.framer.website",
+      "location": "",
+      "summary": "Portfolio reference: black with signal green, lowercase Manrope with DM Mono, and a mono status pill.",
+      "useWhen": "A dark, technical look with a single signal colour.",
+      "tags": [
+        "portfolio",
+        "dark",
+        "framer"
+      ],
+      "availability": "link"
+    }
+  },
+  {
+    "id": "site-atulkhola",
+    "data": {
+      "type": "site",
+      "title": "Atul Khola",
+      "url": "https://atulkhola.com",
+      "location": "",
+      "summary": "Tactile portfolio: green cutting mat, embroidered patches, framed paintings, marker circles, a keycap contact and ambient sound.",
+      "useWhen": "Crafted, physical textures and sound on a personal site.",
+      "tags": [
+        "portfolio",
+        "sound",
+        "texture"
+      ],
+      "availability": "link"
+    }
+  },
+  {
+    "id": "site-sidspace",
+    "data": {
+      "type": "site",
+      "title": "Sid Space",
+      "url": "https://sidspace.framer.website",
+      "location": "",
+      "summary": "Portfolio with a cobalt hero covered in stickers, a handwritten letter and film-strip photos.",
+      "useWhen": "Sticker and scrapbook ideas for a personal site.",
+      "tags": [
+        "portfolio",
+        "stickers",
+        "framer"
+      ],
+      "availability": "link"
+    }
+  },
+  {
+    "id": "site-shreyaschaudhary",
+    "data": {
+      "type": "site",
+      "title": "Shreyas Chaudhary",
+      "url": "https://shreyaschaudhary.com",
+      "location": "",
+      "summary": "Clean sidebar portfolio with mono-tagged project cards and synthesised click and swoosh sounds with vibration.",
+      "useWhen": "Subtle UI sound and haptics on a minimal site.",
+      "tags": [
+        "portfolio",
+        "sound",
+        "minimal"
+      ],
+      "availability": "link"
+    }
+  },
+  {
+    "id": "site-grubbrr-order-progress",
+    "data": {
+      "type": "site",
+      "title": "GRUBBRR order progress board",
+      "url": "https://grubbrr.com/products/order-progress-board/",
+      "location": "",
+      "summary": "Order progress board sold alongside self-order kiosks.",
+      "useWhen": "Preparing / ready board layouts for quick-service restaurants.",
+      "tags": [
+        "token display",
+        "kiosk"
+      ],
+      "products": [
+        "token-display-system"
+      ],
+      "availability": "link"
+    }
+  },
+  {
+    "id": "site-mobbin",
+    "data": {
+      "type": "site",
+      "title": "Mobbin",
+      "url": "https://mobbin.com",
+      "location": "AP/mobbin-refs",
+      "summary": "Library of real app screens and flows, also connected to Claude as the Mobbin connector. Banking dashboard captures (bunq, Cleo, N26) are saved in AP/mobbin-refs.",
+      "useWhen": "Seeing how shipped apps solve a screen or flow before designing ours.",
+      "tags": [
+        "ui patterns",
+        "mobile",
+        "dashboards"
+      ],
+      "availability": "link"
+    }
+  },
+  {
+    "id": "site-hugeicons-faq",
+    "data": {
+      "type": "site",
+      "title": "Hugeicons FAQ",
+      "url": "https://hugeicons.com/faq",
+      "location": "",
+      "summary": "Hugeicons' help page: 60,000+ icons in 10 styles. The free tier (6,000+ stroke-rounded icons) is free for personal and commercial use, Pro unlocks every style, and both come with a Figma plugin.",
+      "useWhen": "Checking what Hugeicons' free tier covers, and its licence, before using it outside Pantheon: prototypes, Framer or marketing sites. Pantheon product screens use only Pantheon's own Material Symbols sets.",
+      "tags": [
+        "icons",
+        "hugeicons",
+        "licensing",
+        "figma"
+      ],
+      "availability": "link"
+    }
+  },
+  {
+    "id": "site-hugeicons-react-npm",
+    "data": {
+      "type": "site",
+      "title": "@hugeicons/react on npm",
+      "url": "https://www.npmjs.com/package/@hugeicons/react",
+      "location": "npm i @hugeicons/react @hugeicons/core-free-icons",
+      "summary": "Hugeicons' official React package (MIT). Install it with the free icon set and draw icons with the HugeiconsIcon component. It replaces the old hugeicons-react package, which is deprecated.",
+      "useWhen": "Adding Hugeicons to a React prototype or web build outside Pantheon. Pantheon product screens use only Pantheon's own Material Symbols sets.",
+      "tags": [
+        "icons",
+        "hugeicons",
+        "react",
+        "npm"
+      ],
+      "availability": "link"
+    }
+  },
+  {
+    "id": "site-tabler-icons-6000",
+    "data": {
+      "type": "site",
+      "title": "Tabler Icons: 6,000 icons",
+      "url": "https://tabler.io/blog/tabler-icons-6000",
+      "location": "",
+      "summary": "Tabler's March 2026 post on passing 6,000 icons (v3.38 to v3.40). Tabler is free and MIT-licensed: outline and filled icons on a 24 px grid with a 2 px stroke.",
+      "useWhen": "Looking for a large free icon set with filled versions for work outside Pantheon, or checking what Tabler added recently. Pantheon product screens use only Pantheon's own Material Symbols sets.",
+      "tags": [
+        "icons",
+        "tabler",
+        "open source"
+      ],
+      "availability": "link"
+    }
+  },
+  {
+    "id": "site-tabler-vs-lucide",
+    "data": {
+      "type": "site",
+      "title": "Tabler vs Lucide",
+      "url": "https://allsvgicons.com/compare/tabler-vs-lucide/",
+      "location": "",
+      "summary": "Comparison checked in November 2026: Tabler has about 6,600 icons, filled versions and 378 brand logos (MIT); Lucide has about 2,150 outline-only icons and is the default in shadcn/ui (ISC). Both use a 24 px grid and a 2 px stroke.",
+      "useWhen": "Choosing between Tabler and Lucide for a web build outside Pantheon: Tabler for coverage, filled states and brand logos, Lucide when the code already uses shadcn/ui. Pantheon product screens use only Pantheon's own Material Symbols sets.",
+      "tags": [
+        "icons",
+        "tabler",
+        "lucide",
+        "comparison"
+      ],
+      "availability": "link"
+    }
+  },
+  {
+    "id": "site-phosphor-framer-plugin",
+    "data": {
+      "type": "site",
+      "title": "Phosphor Icons (Framer)",
+      "url": "https://www.framer.com/marketplace/plugins/phosphor/",
+      "location": "",
+      "summary": "Framer plugin for the Phosphor icon family: search 9,000+ icons in six styles, from bold to duotone, and drag or paste them straight onto the canvas.",
+      "useWhen": "Adding icons to a Framer site or prototype without exporting SVGs by hand. Pantheon product screens use only Pantheon's own Material Symbols sets.",
+      "tags": [
+        "icons",
+        "phosphor",
+        "framer",
+        "plugin"
+      ],
+      "availability": "link"
+    }
+  },
+  {
+    "id": "site-material-symbols-flutter",
+    "data": {
+      "type": "site",
+      "title": "Material Symbols for Flutter",
+      "url": "https://pub.dev/packages/material_symbols_icons",
+      "location": "flutter pub add material_symbols_icons",
+      "summary": "material_symbols_icons, a Flutter package (Apache-2.0) bundling Google's Material Symbols variable fonts: 4,264 icons, each outlined, rounded and sharp, with fill, weight, grade and optical-size settings.",
+      "useWhen": "Showing Pantheon's icons in a Flutter app. Pantheon's Outline and Filled sets are Material Symbols, so the same icon names (search, close, chevron_right) work in code.",
+      "tags": [
+        "icons",
+        "material symbols",
+        "flutter",
+        "pantheon"
+      ],
+      "availability": "link"
+    }
+  },
+  {
+    "id": "site-material-symbols-guide",
+    "data": {
+      "type": "site",
+      "title": "Material Symbols guide (Google)",
+      "url": "https://developers.google.com/fonts/docs/material_symbols",
+      "location": "",
+      "summary": "Google's official guide to Material Symbols (Apache 2.0): three styles (Outlined, Rounded, Sharp), four variable settings (fill, weight, grade, optical size), and how to load them from Google Fonts, load only the icons you need, or host them yourself.",
+      "useWhen": "Using Pantheon's icons on the web, or checking the fill and weight values a design needs. Pantheon's Outline and Filled sets are Material Symbols.",
+      "tags": [
+        "icons",
+        "material symbols",
+        "web",
+        "pantheon"
+      ],
+      "availability": "link"
+    }
+  }
+]

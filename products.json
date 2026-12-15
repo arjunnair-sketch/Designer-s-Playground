@@ -1,0 +1,16 @@
+[
+  {"id": "billing", "name": "Billing"},
+  {"id": "electron-poss", "name": "Electron POSS"},
+  {"id": "marketing-automation", "name": "Marketing Automation"},
+  {"id": "captain-app", "name": "Captain App"},
+  {"id": "merchant-app", "name": "Merchant App"},
+  {"id": "android-poss", "name": "Android POSS"},
+  {"id": "kiosk", "name": "Kiosk"},
+  {"id": "token-display-system", "name": "Token Display System"},
+  {"id": "dine-in-qr", "name": "Dine In QR"},
+  {"id": "petpooja-finance", "name": "Petpooja Finance"},
+  {"id": "petpooja-pay", "name": "Petpooja Pay"},
+  {"id": "petpooja-track", "name": "Petpooja Track"},
+  {"id": "oow", "name": "OOW"},
+  {"id": "kitchen-display-system", "name": "Kitchen Display System"}
+]

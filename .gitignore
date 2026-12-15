@@ -1,0 +1,19 @@
+# Local Claude Code state
+.claude/settings.local.json
+.claude/.cc-writes/
+
+# OS and tooling
+.DS_Store
+__pycache__/
+*.pyc
+node_modules/
+
+# Never commit secrets or renders (link big files from catalog.json instead)
+.env
+.env.*
+*.pem
+*.key
+renders/
+
+# Kept on the design lead's Mac, out of the public repository
+local-only/

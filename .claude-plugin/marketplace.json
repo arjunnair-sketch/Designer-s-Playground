@@ -1,0 +1,16 @@
+{
+  "name": "petpooja-design",
+  "owner": {
+    "name": "Petpooja Design Team"
+  },
+  "metadata": {
+    "description": "Plugins made by the Petpooja design team."
+  },
+  "plugins": [
+    {
+      "name": "petpooja-design-hub",
+      "source": "./",
+      "description": "Shared playbooks, final assets and project knowledge for Petpooja designers' Claude."
+    }
+  ]
+}

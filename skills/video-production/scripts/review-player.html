@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Review player</title>
+    <!--
+      Review player for the video agent.
+      Copy this file to videos/<slug>/review.html and fill the config block below:
+      title, video (path relative to this file), fps, cut (version label), shots from STORYBOARD.md.
+      The person screen-records this page while talking; the big timecode and the pins
+      let the agent map every comment to an exact film moment and screen position.
+    -->
+    <script type="application/json" id="review-config">
+      {
+        "title": "Film title",
+        "cut": "Cut 1",
+        "video": "renders/film.mp4",
+        "fps": 30,
+        "shots": [
+          { "n": 1, "title": "First shot", "start": 0, "end": 5 }
+        ]
+      }
+    </script>
+    <style>
+      :root {
+        --bg: #101012;
+        --panel: #18181b;
+        --line: #2a2a2f;
+        --text: #f2f2f3;
+        --muted: #9a9aa3;
+        --pin: #ffd23f;
+        --pin-ink: #1a1400;
+        --active: #3b82f6;
+        --mono: "SF Mono", ui-monospace, Menlo, monospace;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { background: var(--bg); color: var(--text); }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+        min-height: 100vh;
+        padding: 20px 16px 32px;
+      }
+      .wrap { max-width: 1280px; margin: 0 auto; }
+      header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
+      h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+      .cut { margin-left: 10px; font-size: 13px; color: var(--muted); font-weight: 500; }
+      .help-toggle { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+      .help-toggle:hover { color: var(--text); }
+
+      .help { display: none; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; font-size: 14px; line-height: 1.6; color: var(--muted); }
+      .help.open { display: block; }
+      .help ol { padding-left: 20px; }
+      .help b { color: var(--text); font-weight: 600; }
+      kbd { font-family: var(--mono); font-size: 12px; background: #26262b; border: 1px solid #34343a; border-radius: 5px; padding: 1px 6px; color: var(--text); }
+
+      .stage { position: relative; width: 100%; margin: 0 auto; background: #000; border-radius: 10px; overflow: hidden; cursor: crosshair; user-select: none; }
+      video { display: block; width: 100%; height: auto; }
+      .tag { position: absolute; top: 12px; right: 12px; font-family: var(--mono); font-size: 15px; font-weight: 600; color: #fff; background: rgba(0,0,0,0.55); border-radius: 6px; padding: 4px 8px; pointer-events: none; font-variant-numeric: tabular-nums; }
+      .tag.hidden { display: none; }
+      .pins { position: absolute; inset: 0; pointer-events: none; }
+      .pin { position: absolute; transform: translate(-50%, -50%); transition: opacity 0.3s ease; }
+      .pin .ring { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--pin); box-shadow: 0 0 0 3px rgba(0,0,0,0.45); }
+      .pin .label { position: absolute; left: 34px; top: -22px; white-space: nowrap; background: var(--pin); color: var(--pin-ink); font-family: var(--mono); font-size: 14px; font-weight: 700; border-radius: 6px; padding: 3px 8px; }
+      .pin.faded { opacity: 0; }
+
+      .readout { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-top: 12px; padding: 12px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+      .tc { font-family: var(--mono); font-size: 40px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1; }
+      .frame { font-family: var(--mono); font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .shot-now { font-size: 20px; font-weight: 600; margin-left: auto; text-align: right; }
+      .shot-now small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); }
+
+      .controls { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+      .btn { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 8px; height: 38px; min-width: 38px; padding: 0 12px; font: inherit; font-size: 14px; cursor: pointer; }
+      .btn:hover { border-color: #44444b; }
+      .btn.on { border-color: var(--active); color: #fff; }
+      .bar { flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px; }
+      .shots { display: flex; gap: 2px; height: 24px; }
+      .shot { flex: 1; background: var(--panel); border: 1px solid var(--line); border-radius: 5px; font-size: 12px; color: var(--muted); display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; cursor: pointer; padding: 0 6px; }
+      .shot.now { border-color: var(--active); color: #fff; }
+      input[type="range"] { width: 100%; accent-color: var(--active); }
+      .hint { margin-top: 10px; font-size: 13px; color: var(--muted); }
+      @media (max-width: 640px) {
+        .tc { font-size: 30px; }
+        .shot-now { margin-left: 0; text-align: left; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1 id="title">Review<span class="cut" id="cut"></span></h1>
+        <button class="help-toggle" id="help-toggle" type="button">How to give changes</button>
+      </header>
+
+      <section class="help" id="help">
+        <ol>
+          <li>Press <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>5</kbd>, choose <b>Record Selected Portion</b> and drag the box over this page (or pick <b>Record Entire Screen</b>).</li>
+          <li>Open <b>Options</b> and pick your <b>Microphone</b>. Then press <b>Record</b>.</li>
+          <li>Play the film. When something needs changing, pause and <b>click on it</b>: a numbered pin marks the spot. Say what you want, in any language.</li>
+          <li>Stop from the menu bar. Drag the recording from your Desktop into the chat.</li>
+        </ol>
+        <p style="margin-top: 8px">Keys: <kbd>Space</kbd> play or pause · <kbd>←</kbd> <kbd>→</kbd> one frame · <kbd>⇧</kbd>+<kbd>←</kbd> <kbd>→</kbd> one second · <kbd>1</kbd>–<kbd>9</kbd> jump to a shot · <kbd>T</kbd> hide the corner time</p>
+      </section>
+
+      <div class="stage" id="stage">
+        <video id="film" preload="auto" playsinline></video>
+        <div class="tag" id="tag">00:00.00</div>
+        <div class="pins" id="pins"></div>
+      </div>
+
+      <div class="readout">
+        <div class="tc" id="tc">00:00.00</div>
+        <div class="frame" id="frame">frame 0</div>
+        <div class="shot-now" id="shot-now"></div>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="play" type="button" aria-label="Play">Play</button>
+        <button class="btn" id="back" type="button" aria-label="Back one frame">‹ frame</button>
+        <button class="btn" id="fwd" type="button" aria-label="Forward one frame">frame ›</button>
+        <button class="btn" id="slow" type="button" aria-label="Half speed">0.5×</button>
+        <div class="bar">
+          <div class="shots" id="shots"></div>
+          <input type="range" id="scrub" min="0" max="1000" value="0" step="1" aria-label="Scrub" />
+        </div>
+      </div>
+      <p class="hint">Click on the film to pin a spot. Pins stay while paused and reappear when you come back to that moment.</p>
+    </div>
+
+    <script>
+      const cfg = JSON.parse(document.getElementById("review-config").textContent);
+      const fps = cfg.fps || 30;
+      const $ = (id) => document.getElementById(id);
+      const film = $("film");
+      const pins = [];
+      let showTag = true;
+      let scrubbing = false;
+      let pinnedAt = null;
+
+      document.title = `${cfg.title} · ${cfg.cut} · review`;
+      $("title").firstChild.textContent = cfg.title;
+      $("cut").textContent = cfg.cut;
+      film.src = cfg.video;
+
+      const help = $("help");
+      try { if (localStorage.getItem("review-help-closed") !== "1") help.classList.add("open"); } catch (e) { help.classList.add("open"); }
+      $("help-toggle").onclick = () => {
+        help.classList.toggle("open");
+        try { localStorage.setItem("review-help-closed", help.classList.contains("open") ? "0" : "1"); } catch (e) {}
+        fit();
+      };
+
+      // Size the film so film + timecode + controls fit one screen: the recording must catch the timecode
+      function fit() {
+        const stage = $("stage");
+        const ar = film.videoWidth && film.videoHeight ? film.videoWidth / film.videoHeight : 16 / 9;
+        stage.style.width = "100%";
+        const full = stage.parentElement.clientWidth;
+        const rest = document.documentElement.scrollHeight - stage.offsetHeight;
+        const w = Math.max(320, Math.min(full, (window.innerHeight - rest) * ar));
+        stage.style.width = `${Math.floor(w)}px`;
+      }
+      window.addEventListener("resize", fit);
+      film.addEventListener("loadedmetadata", fit);
+
+      // Some local servers cannot serve byte ranges, so the film cannot seek. Load it whole instead.
+      let loadedWhole = false;
+      film.addEventListener("loadedmetadata", () => {
+        const cannotSeek = !film.seekable.length || film.seekable.end(0) === 0;
+        if (cannotSeek && !loadedWhole && location.protocol.startsWith("http")) {
+          loadedWhole = true;
+          fetch(cfg.video).then((r) => r.blob()).then((b) => { film.src = URL.createObjectURL(b); });
+        }
+      });
+
+      const fmt = (t) => {
+        const m = Math.floor(t / 60);
+        const s = t - m * 60;
+        return `${String(m).padStart(2, "0")}:${s.toFixed(2).padStart(5, "0")}`;
+      };
+      const shotAt = (t) => cfg.shots.find((s) => t >= s.start && t < s.end) || cfg.shots[cfg.shots.length - 1];
+
+      // Shot strip, sized by duration
+      const strip = $("shots");
+      cfg.shots.forEach((s) => {
+        const el = document.createElement("div");
+        el.className = "shot";
+        el.style.flex = String(s.end - s.start);
+        el.textContent = `${s.n} · ${s.title}`;
+        el.title = `Shot ${s.n}: ${s.title} (${fmt(s.start)}–${fmt(s.end)})`;
+        el.onclick = () => seek(s.start);
+        s.el = el;
+        strip.appendChild(el);
+      });
+
+      function render(t) {
+        const tc = fmt(t);
+        const total = Math.round((film.duration || 0) * fps);
+        const shot = shotAt(t);
+        $("tc").textContent = tc;
+        $("frame").textContent = `frame ${Math.floor(t * fps + 0.001)} / ${total}`;
+        $("shot-now").innerHTML = `Shot ${shot.n} of ${cfg.shots.length}<small>${shot.title}</small>`;
+        $("tag").textContent = `${tc} · S${shot.n}`;
+        cfg.shots.forEach((s) => s.el.classList.toggle("now", s === shot));
+        if (film.duration && !scrubbing) $("scrub").value = String(Math.round((t / film.duration) * 1000));
+        pins.forEach((p) => {
+          const near = Math.abs(p.t - t) < 0.25;
+          p.el.classList.toggle("faded", !(near || (film.paused && p.t === pinnedAt)));
+        });
+      }
+
+      // Frame-accurate readout where the browser supports it
+      if ("requestVideoFrameCallback" in HTMLVideoElement.prototype) {
+        const onFrame = (_now, meta) => { render(meta.mediaTime); film.requestVideoFrameCallback(onFrame); };
+        film.requestVideoFrameCallback(onFrame);
+      } else {
+        const tick = () => { render(film.currentTime); requestAnimationFrame(tick); };
+        requestAnimationFrame(tick);
+      }
+      film.addEventListener("seeked", () => render(film.currentTime));
+      film.addEventListener("loadedmetadata", () => render(0));
+      film.addEventListener("play", () => { $("play").textContent = "Pause"; pinnedAt = null; });
+      film.addEventListener("pause", () => { $("play").textContent = "Play"; render(film.currentTime); });
+
+      function seek(t) {
+        film.pause();
+        film.currentTime = Math.max(0, Math.min(film.duration || t, t));
+      }
+      const step = (n) => seek(film.currentTime + n / fps);
+      const toggle = () => (film.paused ? film.play() : film.pause());
+
+      $("play").onclick = toggle;
+      $("back").onclick = () => step(-1);
+      $("fwd").onclick = () => step(1);
+      $("slow").onclick = () => {
+        film.playbackRate = film.playbackRate === 1 ? 0.5 : 1;
+        $("slow").classList.toggle("on", film.playbackRate !== 1);
+      };
+
+      const scrub = $("scrub");
+      scrub.addEventListener("input", () => {
+        scrubbing = true;
+        if (film.duration) seek((Number(scrub.value) / 1000) * film.duration);
+      });
+      scrub.addEventListener("change", () => { scrubbing = false; });
+
+      // Click on the film = pause + numbered pin at that spot
+      $("stage").addEventListener("click", (e) => {
+        const box = film.getBoundingClientRect();
+        const x = ((e.clientX - box.left) / box.width) * 100;
+        const y = ((e.clientY - box.top) / box.height) * 100;
+        film.pause();
+        const t = film.currentTime;
+        const el = document.createElement("div");
+        el.className = "pin";
+        el.style.left = `${x}%`;
+        el.style.top = `${y}%`;
+        el.innerHTML = `<div class="ring"></div><div class="label">${pins.length + 1} · ${fmt(t)}</div>`;
+        $("pins").appendChild(el);
+        pins.push({ t, x, y, el });
+        pinnedAt = t;
+        render(t);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT" && e.target.type !== "range") return;
+        // A focused button would also "click" on Space and undo the toggle
+        if (document.activeElement && document.activeElement.tagName === "BUTTON") document.activeElement.blur();
+        if (e.code === "Space") { e.preventDefault(); toggle(); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); e.shiftKey ? seek(film.currentTime - 1) : step(-1); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); e.shiftKey ? seek(film.currentTime + 1) : step(1); }
+        else if (e.key === "t" || e.key === "T") { showTag = !showTag; $("tag").classList.toggle("hidden", !showTag); }
+        else if (/^[1-9]$/.test(e.key)) { const s = cfg.shots[Number(e.key) - 1]; if (s) seek(s.start); }
+      });
+    </script>
+  </body>
+</html>
