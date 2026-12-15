@@ -17,3 +17,12 @@ renders/
 
 # Kept on the design lead's Mac, out of the public repository
 local-only/
+
+# Playground: build output, and the files scripts/sync-hub.mjs makes from the hub
+playground/.next/
+playground/generated/
+playground/public/hub/
+playground/public/covers/
+playground/public/search-index.json
+playground/next-env.d.ts
+playground/*.tsbuildinfo

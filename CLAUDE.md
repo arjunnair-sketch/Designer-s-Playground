@@ -1,6 +1,6 @@
 # Petpooja Design Hub
 
-The Petpooja design team's shared knowledge for Claude: playbooks (skills), final assets and project cards. The repository is a Claude Code plugin, so once it is installed its skills load by themselves when a task matches.
+The Petpooja design team's shared knowledge for Claude: playbooks (skills), final assets, project cards, and the playground where prototypes live. The repository is a Claude Code plugin, so once it is installed its skills load by themselves when a task matches.
 
 ## Layout
 
@@ -15,6 +15,8 @@ The Petpooja design team's shared knowledge for Claude: playbooks (skills), fina
 | `.claude-plugin/` | The plugin and marketplace manifests |
 | `library/index.html` | Source of the Team Library page, the hub's browsable front door |
 | `local-only/` | Files kept on the design lead's Mac and out of the public repository (git ignores it) |
+| `playground/` | The Petpooja Playground: a web app with a gallery of prototypes for every product, beside the hub's playbooks, projects, assets and research. Its rules are in `playground/CLAUDE.md` |
+| `research/` | Merchant research and user journeys, one Markdown file each |
 
 ## When helping a designer
 
@@ -22,18 +24,21 @@ The Petpooja design team's shared knowledge for Claude: playbooks (skills), fina
 2. Visual work follows the Pantheon design system (`pantheon-design-system` plugin): brand blue `#1770ee`, Inter.
 3. Use real assets from `assets/` or their source file before drawing anything.
 4. Never put personal data, customer or merchant data, or credentials into the hub. Its GitHub repository is public, so test-account names, third-party logos and voice recordings stay out of it too: files that must be kept go in `local-only/`, which git ignores.
+5. A prototype goes in the playground: follow `playground/CLAUDE.md`. Why: prototypes there sit beside each product's playbooks, files and earlier versions, and everyone can open them.
 
 ## Changing the hub
 
 - New knowledge comes in through `/harvest` or a reviewed pull request. The design lead approves every change.
 - Keep `catalog.json` in step with the files: every skill, asset group and project has an entry.
-- Run `python3 tools/check_hub.py` before committing.
+- Run `python3 tools/check_hub.py` before committing, and `npm run check` in `playground/` when the playground or the hub's content changed (the playground is built from it).
 - Bump `version` in `.claude-plugin/plugin.json` on every merged change: the last number for content, the middle number for a new skill.
 - Write in plain English: an instruction plus the reason for it, no jargon.
 
 ## Team Library page
 
 The [Team Library](https://claude.ai/artifact/DTUrccGEXZWwqvaZ5hLxNd) is the hub's front door: a page anyone with the link can browse, showing the same entries as `catalog.json`. The entries live in the page's database (collection `resources`; the `meta/guide` document explains the fields). Its source is `library/index.html`: republish from there to the page's URL, leaving its capabilities as they are. The page is shared publicly, so every republish and database write has to say so.
+
+The playground (`playground/`) reads the same catalog, products and files, so it can take over as the front door once it is online. Until then, keep the Team Library page in step as below.
 
 The page's Products section lists the products in `products.json`, and each product's page shows the entries linked to it. The page keeps its own copy of the list (`var PRODUCTS` in `library/index.html`). To add or rename a product, change both, then republish; `tools/check_hub.py` fails while the two differ.
 

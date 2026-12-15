@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "playground",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "playground", "run", "start", "--", "-p", "3217"],
+      "port": 3217
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "title": "Kitchen ticket timer · by station",
+  "summary": "The same kitchen tickets, split into one column per station, where each cook bumps only their part of an order.",
+  "products": ["kitchen-display-system"],
+  "owner": "Design team",
+  "created": "2026-12-15",
+  "kind": "code",
+  "frame": "tablet",
+  "variantOf": "kitchen-ticket-timer",
+  "variantNote": "One column per station (Tandoor, Curry, Grill, Bar), to test whether cooks find their items faster than in one shared queue."
+}

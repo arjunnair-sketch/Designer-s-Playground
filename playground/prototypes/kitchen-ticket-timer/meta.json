@@ -1,0 +1,11 @@
+{
+  "title": "Kitchen ticket timer",
+  "summary": "Kitchen tickets that turn amber, then red, as they wait, so the pass sees at a glance which orders are late. The thresholds and the clock speed can be tuned live.",
+  "products": ["kitchen-display-system"],
+  "owner": "Design team",
+  "created": "2026-12-15",
+  "kind": "code",
+  "frame": "tablet",
+  "status": "active",
+  "public": false
+}

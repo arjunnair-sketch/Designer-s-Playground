@@ -1,0 +1,489 @@
+@import "tailwindcss";
+
+/*
+  Pantheon, POS Light theme. Every colour is a Pantheon token, named the same
+  way: Surface/Primary is --surface-primary, Text/Brand is --text-brand.
+  In Tailwind classes: bg-surface-primary, text-text-brand,
+  border-border-primary, text-icon-brand, bg-buttons-primary.
+  Tailwind's own colour palette is switched off, so only these exist.
+*/
+:root {
+  --surface-primary: #ffffff;
+  --surface-secondary: #fafafa;
+  --surface-tertiary: #f0f0f0;
+  --surface-brand: #e8f1fd;
+  --surface-brand-secondary: #f9e9ea;
+  --surface-accent-navy-blue: #d7e6ff;
+  --surface-error: #fbeae9;
+  --surface-warning: #fef5d3;
+  --surface-success: #eefff5;
+
+  --text-primary: #000000;
+  --text-secondary: #666666;
+  --text-tertiary: #999999;
+  --text-disabled: #999999;
+  --text-invert: #ffffff;
+  --text-brand: #1770ee;
+  --text-error: #d92d20;
+
+  --border-primary: #e5e5e5;
+  --border-strong: #999999;
+  --border-brand: #1770ee;
+  --border-error: #d92d20;
+  --border-disabled: #cccccc;
+
+  --icon-primary: #000000;
+  --icon-brand: #1770ee;
+  --icon-invert: #ffffff;
+  --icon-error: #d92d20;
+
+  --buttons-primary: #1770ee;
+  --buttons-primary-pressed: #125abe;
+  --buttons-tonal: #e8f1fd;
+  --buttons-tonal-pressed: #d1e2fc;
+  --buttons-tertiary: #ffffff;
+  --buttons-disabled: #f5f5f5;
+
+  --elevation-3: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 4px 8px 3px rgba(0, 0, 0, 0.15);
+
+  color-scheme: light;
+}
+
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --tracking-*: initial;
+
+  /* Prometheus (Inter): size / line height / weight. Letter-spacing is always 0. */
+  --text-display-l: 32px;
+  --text-display-l--line-height: 40px;
+  --text-display-l--font-weight: 700;
+  --text-display-m: 24px;
+  --text-display-m--line-height: 32px;
+  --text-display-m--font-weight: 700;
+  --text-display-s: 20px;
+  --text-display-s--line-height: 28px;
+  --text-display-s--font-weight: 700;
+  --text-title-l: 18px;
+  --text-title-l--line-height: 26px;
+  --text-title-l--font-weight: 700;
+  --text-title-m: 16px;
+  --text-title-m--line-height: 24px;
+  --text-title-m--font-weight: 600;
+  --text-title-s: 14px;
+  --text-title-s--line-height: 22px;
+  --text-title-s--font-weight: 500;
+  --text-body-l: 16px;
+  --text-body-l--line-height: 24px;
+  --text-body-l--font-weight: 400;
+  --text-body-m: 14px;
+  --text-body-m--line-height: 22px;
+  --text-body-m--font-weight: 400;
+  --text-body-s: 12px;
+  --text-body-s--line-height: 20px;
+  --text-body-s--font-weight: 400;
+  --text-label-l: 14px;
+  --text-label-l--line-height: 22px;
+  --text-label-l--font-weight: 500;
+  --text-label-m: 12px;
+  --text-label-m--line-height: 20px;
+  --text-label-m--font-weight: 500;
+  --text-label-s: 10px;
+  --text-label-s--line-height: 18px;
+  --text-label-s--font-weight: 500;
+
+  /* Corner radius: Square/Small, Square/Medium, Square/Large, Round/Rounded */
+  --radius-small: 8px;
+  --radius-medium: 10px;
+  --radius-large: 12px;
+  --radius-round: 200px;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-surface-primary: var(--surface-primary);
+  --color-surface-secondary: var(--surface-secondary);
+  --color-surface-tertiary: var(--surface-tertiary);
+  --color-surface-brand: var(--surface-brand);
+  --color-surface-brand-secondary: var(--surface-brand-secondary);
+  --color-surface-accent-navy-blue: var(--surface-accent-navy-blue);
+  --color-surface-error: var(--surface-error);
+  --color-surface-warning: var(--surface-warning);
+  --color-surface-success: var(--surface-success);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--text-tertiary);
+  --color-text-disabled: var(--text-disabled);
+  --color-text-invert: var(--text-invert);
+  --color-text-brand: var(--text-brand);
+  --color-text-error: var(--text-error);
+
+  --color-border-primary: var(--border-primary);
+  --color-border-strong: var(--border-strong);
+  --color-border-brand: var(--border-brand);
+  --color-border-error: var(--border-error);
+  --color-border-disabled: var(--border-disabled);
+
+  --color-icon-primary: var(--icon-primary);
+  --color-icon-brand: var(--icon-brand);
+  --color-icon-invert: var(--icon-invert);
+  --color-icon-error: var(--icon-error);
+
+  --color-buttons-primary: var(--buttons-primary);
+  --color-buttons-primary-pressed: var(--buttons-primary-pressed);
+  --color-buttons-tonal: var(--buttons-tonal);
+  --color-buttons-tonal-pressed: var(--buttons-tonal-pressed);
+  --color-buttons-tertiary: var(--buttons-tertiary);
+  --color-buttons-disabled: var(--buttons-disabled);
+
+  /* Elevation/3: only for things that float, like a Pop Up. Cards use a border. */
+  --shadow-elevation-3: var(--elevation-3);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--surface-primary);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 22px;
+    letter-spacing: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--border-brand);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Icons: Material Symbols, Pantheon's Outline set (add .ms-fill for the Filled set). */
+  .ms {
+    font-family: "Material Symbols Outlined";
+    font-weight: normal;
+    font-style: normal;
+    font-size: 20px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    direction: ltr;
+    overflow: hidden;
+    flex-shrink: 0;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+  }
+  .ms-fill {
+    font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
+  }
+
+  /* Buttons: heights 32 / 36 / 40 / 48; on the web, hover shows the Pressed look. */
+  .pt-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-medium);
+    font-size: 14px;
+    line-height: 22px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    text-decoration: none;
+    user-select: none;
+  }
+  .pt-btn .ms { font-size: 20px; }
+  .pt-btn-xs { height: 32px; padding: 0 12px; font-size: 12px; line-height: 20px; }
+  .pt-btn-xs .ms { font-size: 16px; }
+  .pt-btn-sm { height: 36px; padding: 0 12px; }
+  .pt-btn-sm .ms { font-size: 18px; }
+  .pt-btn-lg { height: 48px; padding: 0 24px; }
+  .pt-btn-lg .ms { font-size: 24px; }
+  .pt-btn-icon { padding: 0; aspect-ratio: 1; }
+
+  .pt-btn-primary { background: var(--buttons-primary); color: var(--text-invert); }
+  .pt-btn-primary:hover, .pt-btn-primary:active { background: var(--buttons-primary-pressed); }
+  .pt-btn-tonal { background: var(--buttons-tonal); color: var(--text-brand); }
+  .pt-btn-tonal:hover, .pt-btn-tonal:active { background: var(--buttons-tonal-pressed); }
+  .pt-btn-outline { background: var(--buttons-tertiary); color: var(--text-brand); border-color: var(--border-primary); }
+  .pt-btn-outline:hover, .pt-btn-outline:active { background: var(--surface-brand); }
+  .pt-btn-text { background: transparent; color: var(--text-brand); }
+  .pt-btn-text:hover, .pt-btn-text:active { background: var(--surface-brand); }
+  .pt-btn:disabled, .pt-btn[aria-disabled="true"] {
+    background: var(--buttons-disabled);
+    color: var(--text-disabled);
+    border-color: transparent;
+    cursor: not-allowed;
+  }
+
+  /* Cards: Surface/Primary, 1px Border/Primary, Square/Medium, never a shadow. */
+  .pt-card {
+    background: var(--surface-primary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-medium);
+  }
+  a.pt-card, button.pt-card { display: block; color: inherit; text-decoration: none; transition: border-color 120ms ease; }
+  a.pt-card:hover, button.pt-card:hover { border-color: var(--border-brand); }
+
+  /* Chips (Square shape) */
+  .pt-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-small);
+    background: var(--surface-primary);
+    color: var(--text-primary);
+    font-size: 12px;
+    line-height: 20px;
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .pt-chip .ms { font-size: 16px; }
+  .pt-chip-sm { height: 24px; padding: 0 8px; }
+  a.pt-chip:hover { border-color: var(--border-brand); color: var(--text-brand); }
+  .pt-chip[aria-current="page"], .pt-chip[aria-current="true"] {
+    background: var(--surface-brand);
+    border-color: var(--border-brand);
+    color: var(--text-brand);
+  }
+
+  /* Badges (Size=Large: the labelled pill) */
+  .pt-badge {
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 8px;
+    border-radius: var(--radius-round);
+    background: var(--surface-tertiary);
+    color: var(--text-secondary);
+    font-size: 10px;
+    line-height: 18px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .pt-badge-brand { background: var(--surface-brand); color: var(--text-brand); }
+
+  /* Text Input: outlined, with a floating label that notches the border. */
+  .pt-field { position: relative; display: flex; align-items: center; height: 40px; min-width: 0; }
+  .pt-field-lg { height: 48px; }
+  .pt-field input {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    padding: 0 16px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 14px;
+    line-height: 22px;
+  }
+  .pt-field > .ms { position: absolute; left: 12px; color: var(--icon-primary); pointer-events: none; }
+  .pt-field.has-icon input { padding-left: 44px; }
+  .pt-field label {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-tertiary);
+    font-size: 14px;
+    line-height: 22px;
+    pointer-events: none;
+    white-space: nowrap;
+    transition: top 120ms ease, left 120ms ease, font-size 120ms ease, color 120ms ease;
+  }
+  .pt-field.has-icon label { left: 44px; }
+  .pt-field fieldset {
+    position: absolute;
+    inset: -5px 0 0;
+    margin: 0;
+    padding: 0 8px;
+    min-width: 0;
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-small);
+    pointer-events: none;
+    background: var(--surface-primary);
+    z-index: -1;
+  }
+  .pt-field { isolation: isolate; }
+  .pt-field legend {
+    float: unset;
+    width: auto;
+    max-width: 0.01px;
+    height: 11px;
+    padding: 0;
+    visibility: hidden;
+    white-space: nowrap;
+    font-size: 12px;
+    line-height: 20px;
+    font-weight: 500;
+  }
+  .pt-field legend > span { display: inline-block; padding: 0 4px; opacity: 0; visibility: visible; }
+  .pt-field input:focus ~ label,
+  .pt-field input:not(:placeholder-shown) ~ label {
+    top: 0;
+    left: 9px;
+    padding: 0 4px;
+    font-size: 12px;
+    line-height: 20px;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+  .pt-field input:focus ~ label { color: var(--text-brand); }
+  .pt-field input:focus ~ fieldset legend,
+  .pt-field input:not(:placeholder-shown) ~ fieldset legend { max-width: 100%; }
+  .pt-field input:focus ~ fieldset { border-color: var(--border-brand); }
+  .pt-field.is-error fieldset { border-color: var(--border-error); }
+  .pt-field.is-error label { color: var(--text-error); }
+
+  /* Segment Buttons: 2–4 options, one chosen. */
+  .pt-segment {
+    display: inline-flex;
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-medium);
+    background: var(--surface-primary);
+    overflow: hidden;
+  }
+  .pt-segment > button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-left: 1px solid var(--border-primary);
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 12px;
+    line-height: 20px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pt-segment > button:first-child { border-left: 0; }
+  .pt-segment > button .ms { font-size: 18px; }
+  .pt-segment > button:hover { background: var(--surface-secondary); }
+  .pt-segment > button[aria-pressed="true"] { background: var(--surface-brand); color: var(--text-brand); }
+
+  /* Switch */
+  .pt-switch {
+    position: relative;
+    width: 40px;
+    height: 24px;
+    flex-shrink: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-round);
+    background: var(--surface-tertiary);
+    cursor: pointer;
+    transition: background 120ms ease, border-color 120ms ease;
+  }
+  .pt-switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: var(--radius-round);
+    background: var(--border-strong);
+    transition: transform 120ms ease, background 120ms ease;
+  }
+  .pt-switch[aria-checked="true"] { background: var(--buttons-primary); border-color: var(--buttons-primary); }
+  .pt-switch[aria-checked="true"]::after { transform: translateX(16px); background: var(--surface-primary); }
+
+  /* Tabs (Text Only): view switching along the top of the playground. */
+  .pt-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .pt-tabs::-webkit-scrollbar { display: none; }
+  .pt-tab {
+    display: inline-flex;
+    align-items: center;
+    height: 48px;
+    padding: 0 12px;
+    border-bottom: 2px solid transparent;
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 22px;
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .pt-tab:hover { color: var(--text-primary); }
+  .pt-tab[aria-current="page"] { color: var(--text-brand); border-bottom-color: var(--border-brand); }
+
+  /* Long-form documents rendered from the hub's Markdown. */
+  .pt-prose { color: var(--text-primary); font-size: 14px; line-height: 22px; max-width: 760px; overflow-wrap: anywhere; }
+  .pt-prose > * + * { margin-top: 12px; }
+  .pt-prose h1 { font-size: 24px; line-height: 32px; font-weight: 700; margin-top: 32px; }
+  .pt-prose h2 { font-size: 18px; line-height: 26px; font-weight: 700; margin-top: 32px; }
+  .pt-prose h3 { font-size: 16px; line-height: 24px; font-weight: 600; margin-top: 24px; }
+  .pt-prose h4 { font-size: 14px; line-height: 22px; font-weight: 500; margin-top: 16px; }
+  .pt-prose a { color: var(--text-brand); text-decoration: none; }
+  .pt-prose a:hover { text-decoration: underline; }
+  .pt-prose strong { font-weight: 600; }
+  .pt-prose ul, .pt-prose ol { padding-left: 24px; }
+  .pt-prose ul { list-style: disc; }
+  .pt-prose ol { list-style: decimal; }
+  .pt-prose li + li { margin-top: 4px; }
+  .pt-prose li > ul, .pt-prose li > ol { margin-top: 4px; }
+  .pt-prose code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: var(--surface-tertiary);
+  }
+  .pt-prose pre {
+    padding: 16px;
+    overflow-x: auto;
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-medium);
+    background: var(--surface-secondary);
+    font-size: 12px;
+    line-height: 20px;
+  }
+  .pt-prose pre code { padding: 0; background: transparent; }
+  .pt-prose blockquote { padding-left: 16px; border-left: 2px solid var(--border-primary); color: var(--text-secondary); }
+  .pt-prose hr { border: 0; border-top: 1px solid var(--border-primary); margin: 24px 0; }
+  .pt-prose table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 12px;
+    line-height: 20px;
+  }
+  .pt-prose th {
+    text-align: left;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background: var(--surface-secondary);
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border-primary);
+    vertical-align: bottom;
+  }
+  .pt-prose td { padding: 8px 12px; border-bottom: 1px solid var(--border-primary); vertical-align: top; min-width: 96px; }
+  .pt-prose tbody tr:nth-child(even) td { background: var(--surface-secondary); }
+}

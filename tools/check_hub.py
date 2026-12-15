@@ -15,6 +15,9 @@ Fails (exit code 1) when:
   - a skill, project or asset group has no catalog entry
   - a file under assets/ is not listed in assets/README.md
   - a file is over 10 MB, or looks like a secret (.env, private key)
+  - a playground prototype has no meta.json, names a product that is not in
+    products.json, or is a variant of a prototype that does not exist
+    (the playground's own build, `npm run check`, checks the rest)
 Warnings (no failure): local-only catalog entries, assets over 5 MB.
 """
 import json
@@ -26,7 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TYPES = {"skill", "project", "video", "asset", "site", "youtube"}
 AVAILABILITY = {"hub", "plugin", "install", "link", "local-only"}
 REQUIRED = ("type", "title", "summary", "useWhen")
-SKIP_DIRS = {".git", "node_modules", "__pycache__", ".claude"}
+SKIP_DIRS = {".git", "node_modules", "__pycache__", ".claude", ".next", "generated"}
 MB = 1024 * 1024
 KEY_MARKER = "PRIVATE " + "KEY-----"  # split so this file doesn't flag itself
 LINK = re.compile(r"\]\(([^)\s]+)\)")
@@ -238,8 +241,22 @@ for p in hub_files():
         if KEY_MARKER in p.read_text(encoding="utf-8", errors="ignore"):
             fail(f"{rel}: contains a private key")
 
+# 7. Playground prototypes
+protos_dir = ROOT / "playground" / "prototypes"
+proto_slugs = sorted(p.name for p in protos_dir.iterdir() if p.is_dir()) if protos_dir.is_dir() else []
+for slug in proto_slugs:
+    where = f"playground/prototypes/{slug}"
+    meta = load_json(f"{where}/meta.json")
+    if not isinstance(meta, dict):
+        continue
+    for pid in meta.get("products") or []:
+        if pid not in product_ids:
+            fail(f"{where}/meta.json: unknown product '{pid}' (see products.json)")
+    if meta.get("variantOf") and meta["variantOf"] not in proto_slugs:
+        fail(f"{where}/meta.json: variantOf '{meta['variantOf']}' is not a prototype")
+
 # Report
-print(f"Petpooja Design Hub check: {len(skill_names)} skills, {len(entries)} catalog entries, {len(product_ids)} products")
+print(f"Petpooja Design Hub check: {len(skill_names)} skills, {len(entries)} catalog entries, {len(product_ids)} products, {len(proto_slugs)} prototypes")
 if local_only:
     warn(f"{len(local_only)} catalog entries are local-only (still on one laptop): {', '.join(local_only)}")
 for w in warnings:
