@@ -33,7 +33,8 @@ function Preview({ file, fontFamily }: { file: AssetFile; fontFamily?: string })
 
 export default function DesignSystemFolder() {
   const entries = designSystemEntries();
-  const pantheon = entries.filter((e) => e.type !== "asset");
+  // The storybook has its own card above, so it isn't listed twice.
+  const pantheon = entries.filter((e) => e.type !== "asset" && e.route !== "/design-system/storybook");
   const assetEntries = entries.filter((e) => e.type === "asset");
   const guide = docByRoute("/design-system");
   const fonts = assets.filter((a) => a.kind === "font");

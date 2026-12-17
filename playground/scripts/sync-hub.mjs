@@ -133,6 +133,7 @@ for (const f of walk(join(HUB, "research"))) {
 }
 
 routeByHubPath.set("assets", "/design-system");
+routeByHubPath.set("storybook", "/design-system/storybook");
 if (existsSync(join(HUB, "assets", "README.md"))) addDoc("assets/README.md", "/design-system", "assets", "assets", true);
 
 // ---------- Markdown ----------

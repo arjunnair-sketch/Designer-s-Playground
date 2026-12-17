@@ -683,5 +683,25 @@
       ],
       "availability": "link"
     }
+  },
+  {
+    "id": "site-pantheon-storybook",
+    "data": {
+      "type": "site",
+      "title": "Pantheon storybook",
+      "url": "https://petpooja-playground.vercel.app/design-system/storybook",
+      "location": "Petpooja Design Hub · storybook",
+      "summary": "Every Pantheon colour token, text style and component, read from the Pantheon Figma file: live previews with controls for each variant, the HTML to copy, size and variant grids, specs, tokens by state, do and don't, Figma component keys, and token export as CSS or JSON.",
+      "useWhen": "Before designing or coding any Petpooja screen: check a component's variants, sizes, states and tokens, copy its HTML and the Pantheon CSS, or find its Figma component key.",
+      "tags": [
+        "pantheon",
+        "design system",
+        "components",
+        "tokens",
+        "storybook"
+      ],
+      "hubPath": "storybook/",
+      "availability": "hub"
+    }
   }
 ]
