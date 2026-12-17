@@ -23,6 +23,7 @@ playground/.next/
 playground/generated/
 playground/public/hub/
 playground/public/covers/
+playground/public/storybook/
 playground/public/search-index.json
 playground/next-env.d.ts
 playground/*.tsbuildinfo

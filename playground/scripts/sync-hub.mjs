@@ -1,5 +1,5 @@
 // Builds the playground's data from the hub: products, catalog, playbooks,
-// project notes, research docs, assets and prototypes.
+// project notes, research docs, assets, the Pantheon storybook and prototypes.
 //
 // It runs before `next dev` and `next build` (npm "predev" and "prebuild"),
 // writes everything into generated/ and public/ (both ignored by git), and
@@ -221,6 +221,16 @@ for (const f of walk(join(HUB, "assets"))) {
   mkdirSync(dirname(to), { recursive: true });
   copyFileSync(join(HUB, "assets", f), to);
   assets.push({ path: `assets/${f}`, url: `/hub/assets/${f}`, name: basename(f), group: posix.dirname(`assets/${f}`), kind: KIND[extname(f).slice(1).toLowerCase()] || "file" });
+}
+
+// ---------- Pantheon storybook (a static page; the hub's storybook/ folder is its source) ----------
+
+rmSync(join(PUB, "storybook"), { recursive: true, force: true });
+for (const f of walk(join(HUB, "storybook"))) {
+  if (!/^(index\.html|fonts\/[^/]+\.woff2)$/.test(f)) continue; // the page and its fonts, not the tools beside them
+  const to = join(PUB, "storybook", f);
+  mkdirSync(dirname(to), { recursive: true });
+  copyFileSync(join(HUB, "storybook", f), to);
 }
 
 // ---------- Prototypes ----------

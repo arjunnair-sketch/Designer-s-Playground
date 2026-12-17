@@ -14,6 +14,7 @@ The Petpooja design team's shared knowledge for Claude: playbooks (skills), fina
 | `tools/check_hub.py` | Checks the catalog, skills and asset list before a commit |
 | `.claude-plugin/` | The plugin and marketplace manifests |
 | `library/index.html` | Source of the Team Library page, the hub's browsable front door |
+| `storybook/` | The Pantheon storybook: every token and component with live previews. The playground shows it at `/design-system/storybook`. After adding icons, run `python3 storybook/build_fonts.py` |
 | `local-only/` | Files kept on the design lead's Mac and out of the public repository (git ignores it) |
 | `playground/` | The Petpooja Playground: a web app with a gallery of prototypes for every product, beside the hub's playbooks, projects, assets and research. Its rules are in `playground/CLAUDE.md` |
 | `research/` | Merchant research and user journeys, one Markdown file each |

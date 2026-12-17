@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Banner } from "@/components/Banner";
 import { CardGrid, EntryCard } from "@/components/Cards";
 import { Icon } from "@/components/Icon";
@@ -42,6 +43,22 @@ export default function DesignSystemFolder() {
     <Page crumbs={[{ href: "/", label: "Playground" }, { label: "Design system" }]}>
       {fonts.length > 0 && <style>{fonts.map((a) => `@font-face{font-family:"${fontFamily(a)}";src:url("${a.url}") format("woff2");font-display:swap}`).join("")}</style>}
       <Banner title="Design system" name="design-system" />
+
+      <Link href="/design-system/storybook" className="pt-tile mt-8 flex-col gap-4 p-6 hover:border-border-brand sm:flex-row sm:items-center">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-large bg-surface-brand text-icon-brand">
+          <Icon name="auto_stories" size={24} />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="text-title-m">Pantheon storybook</span>
+          <span className="max-w-[640px] text-body-m text-text-secondary">
+            Every colour token, text style and component, with live previews, controls for each variant, the HTML to copy, specs and do and don&apos;t.
+          </span>
+        </span>
+        <span className="pt-btn pt-btn-primary shrink-0">
+          Open storybook
+          <Icon name="arrow_forward" size={20} />
+        </span>
+      </Link>
 
       {pantheon.length > 0 && (
         <>

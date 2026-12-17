@@ -5,7 +5,7 @@ import { ThemeToggle } from "./ThemeToggle";
 export type Crumb = { href?: string; label: string };
 
 /** The bar on every page but home: back, where you are (Pantheon has no breadcrumb, so it's composed from links and icons), and the theme switch. */
-export function TopBar({ crumbs }: { crumbs: Crumb[] }) {
+export function TopBar({ crumbs, actions }: { crumbs: Crumb[]; actions?: React.ReactNode }) {
   const parent = crumbs[crumbs.length - 2] ?? { href: "/", label: "Playground" };
   return (
     <header className="mx-auto flex h-16 w-full max-w-[1008px] shrink-0 items-center gap-2 px-4">
@@ -38,6 +38,7 @@ export function TopBar({ crumbs }: { crumbs: Crumb[] }) {
           })}
         </ol>
       </nav>
+      {actions}
       <ThemeToggle />
     </header>
   );

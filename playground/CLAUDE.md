@@ -11,7 +11,7 @@ The playground is the Next.js app in this folder of the Petpooja Design Hub. It 
 | `components/` | Shared pieces: `Icon`, `TextField`, `ControlPanel`, `Banner`, `FolderIcon`, `DeviceViewer`, `LiveThumb`, cards |
 | `lib/` | `hub.ts` (the data), `folders.ts` (what each folder holds), `products.ts` (an icon per product), `auth.ts` (the team password) |
 | `scripts/sync-hub.mjs` | Builds the data from the hub and checks every `meta.json` |
-| `generated/`, `public/hub/`, `public/covers/`, `public/search-index.json` | Written by the sync script. Never edit them; git ignores them |
+| `generated/`, `public/hub/`, `public/covers/`, `public/storybook/`, `public/search-index.json` | Written by the sync script. Never edit them; git ignores them. `public/storybook/` is a copy of the hub's `storybook/`: change it there |
 
 ## Rules that always apply
 
