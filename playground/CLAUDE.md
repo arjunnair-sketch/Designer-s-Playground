@@ -7,9 +7,9 @@ The playground is the Next.js app in this folder of the Petpooja Design Hub. It 
 | Path | What lives there |
 | --- | --- |
 | `prototypes/<name>/` | One prototype: `meta.json`, `Prototype.tsx`, and an optional `cover.png` |
-| `app/` | The playground's own pages. Prototypes never go here |
-| `components/` | Shared pieces: `Icon`, `TextField`, `ControlPanel`, `FrameViewer`, cards |
-| `lib/` | `hub.ts` (the data), `products.ts` (an icon per product), `auth.ts` (the team password) |
+| `app/` | The playground's own pages: the home page of folders, a folder per product, Docs, Design system, References, and each prototype's page. Prototypes never go here |
+| `components/` | Shared pieces: `Icon`, `TextField`, `ControlPanel`, `Banner`, `FolderIcon`, `DeviceViewer`, `LiveThumb`, cards |
+| `lib/` | `hub.ts` (the data), `folders.ts` (what each folder holds), `products.ts` (an icon per product), `auth.ts` (the team password) |
 | `scripts/sync-hub.mjs` | Builds the data from the hub and checks every `meta.json` |
 | `generated/`, `public/hub/`, `public/covers/`, `public/search-index.json` | Written by the sync script. Never edit them; git ignores them |
 
@@ -22,6 +22,8 @@ The playground is the Next.js app in this folder of the Petpooja Design Hub. It 
    - Components: buttons are `pt-btn` plus `pt-btn-primary`, `pt-btn-tonal`, `pt-btn-outline` or `pt-btn-text` (sizes `pt-btn-xs`, `pt-btn-sm`, `pt-btn-lg`). Also `pt-card`, `pt-chip`, `pt-badge`, `pt-segment` (2 to 4 options), `pt-switch`, and `<TextField>` for inputs. Text Inputs are outlined with a floating label: never a label row above the field.
    - Icons: `<Icon name="…" />` with a Material Symbols name, `filled` for selected states, sizes 16, 18, 20 or 24. No emoji, no hand-drawn SVG icons.
    - No shadows, except on things that float over the page (`shadow-elevation-3`, as on the control panel). Cards get a 1px border. No gradients.
+   - The playground's own pages have a light and a dark theme (the switch at the top right). A prototype keeps its own look in both, so build it for Pantheon's POS Light unless the request says otherwise. The dark values in `app/globals.css` follow Pantheon's rule for POS Dark (the grey ramp inverts) until its exact tokens are copied in.
+   - The painted banners, folder drawings and device frames are the playground's own illustrations, kept in the brand blue. Don't reuse them inside prototypes.
 2. **The repository is public.** No secrets, keys, passwords, personal data, merchant or customer data, test-account names, third-party logos or voice recordings. Keys go in Vercel's environment settings, never in code. Why: anyone can read this repository.
 3. **Real product, demo business.** Use Petpooja's real product names and the products' own labels. For a restaurant, use the demo brand Delhi Darbar and its variants (Delhi Darbar (North), Delhi Darbar 1). Every number on a screen agrees with every other.
 4. **Never overwrite a prototype to try an idea.** Make a variant (below). Why: people compare versions side by side, and someone may be reviewing the original.
@@ -48,11 +50,11 @@ The playground is the Next.js app in this folder of the Petpooja Design Hub. It 
    }
    ```
 
-   `products` are ids from the hub's `products.json` (the list can be empty). `frame` is the screen it's designed for: `phone`, `tablet`, `desktop` or `full`.
+   `products` are ids from the hub's `products.json` (the list can be empty); the prototype shows in each product's folder, or in Other prototypes when the list is empty. `frame` is the device it opens in: `phone`, `tablet`, `desktop` or `full`.
 4. Write `Prototype.tsx`: a default-exported React component. Put `"use client";` at the top if it has state, effects or event handlers. Fill the screen (`min-h-dvh`) and design for the frame's size. The first render must be the same on the server and in the browser: `Date.now()` and `Math.random()` go inside effects or event handlers only.
 5. If the request mentions things to tune (speed, colour, thresholds, on or off), add `<ControlPanel>` from `@/components/ControlPanel`. It gives Pantheon segments and switches with Randomize and Reset; see `prototypes/kitchen-ticket-timer/` for an example.
 6. Run `npm run check` and fix everything it reports. Look at `/prototypes/<name>` (`npm run dev`) at the Phone and Desktop sizes.
-7. Optionally add `cover.png` (1600 × 900) for the gallery card.
+7. The folder's card shows the prototype itself, running and scaled down. Add a `cover.png` (1600 × 900) only if a still picture shows it better.
 8. Commit, push the branch and open a pull request into `Petpooja-Main`. Reply with the preview link Vercel posts on the pull request, once the repository is connected to Vercel.
 
 ### Bring in a project someone already built
@@ -70,7 +72,7 @@ If the request doesn't say, embed or link the live version. It is the fastest wa
 1. Make a new folder, `prototypes/<original>-<what-changes>/`.
 2. Its `meta.json` has everything a prototype has, plus `"variantOf": "<original>"` and a `"variantNote"` that says what it changes and what it tests.
 3. Reuse the original's component (export it with props from the original, as `kitchen-ticket-timer` does) or copy it. Never change how the original behaves.
-4. The variant opens as a version of the original, with a "Versions" switcher.
+4. The variant gets its own card right after the original, labelled "Variant of …", and both prototype pages get a "Versions" switcher.
 
 ### Pick the version that won
 

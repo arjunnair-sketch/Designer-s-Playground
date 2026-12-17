@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DocLayout } from "@/components/DocLayout";
-import { PageHeader, Shell } from "@/components/Shell";
+import { Page, PageTitle } from "@/components/Shell";
 import { docByRoute, projects } from "@/lib/hub";
 import { projectSide } from "../side";
 
@@ -22,9 +22,9 @@ export default async function ProjectFilePage({ params }: { params: Promise<{ sl
   const doc = docByRoute(`/projects/${slug}/${file}`);
   if (!project || !doc) notFound();
   return (
-    <Shell>
-      <PageHeader back={{ href: project.route, label: project.title }} title={doc.title} description={doc.fromBody ? undefined : doc.summary} />
+    <Page crumbs={[{ href: "/", label: "Playground" }, { href: "/docs", label: "Docs" }, { href: project.route, label: project.title }, { label: doc.title }]}>
+      <PageTitle title={doc.title} description={doc.fromBody ? undefined : doc.summary} />
       <DocLayout doc={doc} side={projectSide(project, doc.route)} sideTitle="Project notes" />
-    </Shell>
+    </Page>
   );
 }

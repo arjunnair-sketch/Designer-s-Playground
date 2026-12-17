@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DocLayout } from "@/components/DocLayout";
-import { PageHeader, Shell } from "@/components/Shell";
+import { Page, PageTitle } from "@/components/Shell";
 import { docByRoute, playbooks } from "@/lib/hub";
 import { playbookSide } from "./side";
 
@@ -22,14 +22,14 @@ export default async function PlaybookPage({ params }: { params: Promise<{ skill
   const doc = playbook && docByRoute(playbook.route);
   if (!playbook || !doc) notFound();
   return (
-    <Shell>
-      <PageHeader back={{ href: "/playbooks", label: "All playbooks" }} title={doc.title} description={doc.fromBody ? undefined : doc.summary}>
+    <Page crumbs={[{ href: "/", label: "Playground" }, { href: "/docs", label: "Docs" }, { label: doc.title }]}>
+      <PageTitle title={doc.title} description={doc.fromBody ? undefined : doc.summary}>
         <p className="text-body-s text-text-secondary">
           Claude uses it by itself when a task matches. To call it directly, type{" "}
           <code className="rounded-small bg-surface-tertiary px-1 font-mono text-body-s">/petpooja-design-hub:{playbook.name}</code>
         </p>
-      </PageHeader>
+      </PageTitle>
       <DocLayout doc={doc} side={playbookSide(playbook, doc.route)} sideTitle="In this playbook" />
-    </Shell>
+    </Page>
   );
 }

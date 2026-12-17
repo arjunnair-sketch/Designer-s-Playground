@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
+import { Banner } from "@/components/Banner";
+import { CardGrid, EntryCard } from "@/components/Cards";
 import { Icon } from "@/components/Icon";
-import { EmptyState, PageHeader, SectionTitle, Shell } from "@/components/Shell";
-import { assets, docByRoute, entriesOfType, whereText } from "@/lib/hub";
+import { Page, SectionTitle } from "@/components/Shell";
+import { designSystemEntries } from "@/lib/folders";
+import { assets, docByRoute, whereText } from "@/lib/hub";
 import type { AssetFile } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Assets" };
+export const metadata: Metadata = { title: "Design system" };
 
+// Asset previews sit on white paper in both themes, so dark logos stay visible.
 function Preview({ file, fontFamily }: { file: AssetFile; fontFamily?: string }) {
   switch (file.kind) {
     case "image":
@@ -17,7 +21,7 @@ function Preview({ file, fontFamily }: { file: AssetFile; fontFamily?: string })
       return <audio src={file.url} controls preload="none" className="w-full" />;
     case "font":
       return (
-        <span className="text-display-m" style={{ fontFamily, fontStyle: /italic/i.test(file.name) ? "italic" : "normal" }}>
+        <span className="text-display-m text-[var(--paper-ink)]" style={{ fontFamily, fontStyle: /italic/i.test(file.name) ? "italic" : "normal" }}>
           Aa Bb 123 ₹
         </span>
       );
@@ -26,28 +30,36 @@ function Preview({ file, fontFamily }: { file: AssetFile; fontFamily?: string })
   }
 }
 
-export default function AssetsPage() {
-  const entries = entriesOfType("asset");
-  const guide = docByRoute("/assets");
+export default function DesignSystemFolder() {
+  const entries = designSystemEntries();
+  const pantheon = entries.filter((e) => e.type !== "asset");
+  const assetEntries = entries.filter((e) => e.type === "asset");
+  const guide = docByRoute("/design-system");
   const fonts = assets.filter((a) => a.kind === "font");
   const fontFamily = (a: AssetFile) => `asset-font-${fonts.indexOf(a)}`;
 
   return (
-    <Shell>
-      {fonts.length > 0 && (
-        <style>{fonts.map((a) => `@font-face{font-family:"${fontFamily(a)}";src:url("${a.url}") format("woff2");font-display:swap}`).join("")}</style>
+    <Page crumbs={[{ href: "/", label: "Playground" }, { label: "Design system" }]}>
+      {fonts.length > 0 && <style>{fonts.map((a) => `@font-face{font-family:"${fontFamily(a)}";src:url("${a.url}") format("woff2");font-display:swap}`).join("")}</style>}
+      <Banner title="Design system" name="design-system" />
+
+      {pantheon.length > 0 && (
+        <>
+          <SectionTitle title="Pantheon" first />
+          <CardGrid>
+            {pantheon.map((e) => (
+              <EntryCard key={e.id} e={e} />
+            ))}
+          </CardGrid>
+        </>
       )}
-      <PageHeader
-        title="Assets"
-        description="Final, reusable files. Use them as they are instead of drawing your own: every file here was approved in a finished project."
-      />
-      {entries.length === 0 && <EmptyState title="No assets yet" text="Harvest a finished project to add its final files." />}
-      {entries.map((e) => {
+
+      {assetEntries.map((e, i) => {
         const files = e.hubPath ? assets.filter((a) => a.path.startsWith(e.hubPath.replace(/\/?$/, "/"))) : [];
         const where = whereText(e);
         return (
-          <section key={e.id} id={e.id} className="mb-12 scroll-mt-[136px]">
-            <SectionTitle title={e.title} />
+          <section key={e.id} id={e.id} className="scroll-mt-4">
+            <SectionTitle title={e.title} first={i === 0 && pantheon.length === 0} />
             <p className="-mt-2 mb-2 max-w-[720px] text-body-m text-text-secondary">{e.summary}</p>
             {e.useWhen && <p className="mb-2 max-w-[720px] text-body-m">Use it for: {e.useWhen}</p>}
             {where && (
@@ -59,8 +71,8 @@ export default function AssetsPage() {
             {files.length > 0 && (
               <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
                 {files.map((f) => (
-                  <figure key={f.path} className="pt-card flex flex-col overflow-hidden">
-                    <div className="flex h-40 items-center justify-center border-b border-border-primary bg-surface-secondary p-4">
+                  <figure key={f.path} className="pt-tile flex-col overflow-hidden">
+                    <div className="flex h-40 items-center justify-center border-b border-border-primary bg-[var(--paper)] p-4">
                       <Preview file={f} fontFamily={f.kind === "font" ? fontFamily(f) : undefined} />
                     </div>
                     <figcaption className="flex items-center justify-between gap-2 p-2 pl-4">
@@ -76,12 +88,13 @@ export default function AssetsPage() {
           </section>
         );
       })}
+
       {guide && (
-        <section className="border-t border-border-primary pt-8">
-          <SectionTitle title="Every file, where it came from, and its rules" />
+        <section className="mt-16 border-t border-border-primary pt-8">
+          <h2 className="mb-4 text-title-l">Every file, where it came from, and its rules</h2>
           <div className="pt-prose" dangerouslySetInnerHTML={{ __html: guide.html }} />
         </section>
       )}
-    </Shell>
+    </Page>
   );
 }

@@ -1,66 +1,70 @@
 import Link from "next/link";
+import type { Folder } from "@/lib/folders";
 import { entryLink, productName, TYPE_LABEL, whereText } from "@/lib/hub";
 import { productIcon } from "@/lib/products";
 import type { CatalogEntry, Prototype } from "@/lib/types";
+import { FolderIcon } from "./FolderIcon";
 import { Icon } from "./Icon";
-
-export const FRAME_LABEL: Record<Prototype["frame"], string> = {
-  phone: "Phone",
-  tablet: "Tablet",
-  desktop: "Desktop",
-  full: "Full screen",
-};
+import { LiveThumb } from "./LiveThumb";
 
 export function CardGrid({ children }: { children: React.ReactNode }) {
   return <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{children}</div>;
 }
 
-/** A folder on the home page or the products page: icon, name, one line, a count. */
-export function FolderCard({ href, icon, title, text, count }: { href: string; icon: string; title: string; text: string; count?: number | string }) {
+/** A folder on the home page: the drawing, its name, and how much is inside. */
+export function FolderTile({ folder }: { folder: Folder }) {
   return (
-    <Link href={href} className="pt-card flex items-start gap-4 p-4">
-      <Icon name={icon} size={24} className="mt-0.5 text-icon-brand" />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="flex items-baseline justify-between gap-2">
-          <h3 className="text-title-m">{title}</h3>
-          {count !== undefined && <span className="text-label-m text-text-secondary">{count}</span>}
-        </div>
-        <p className="text-body-s text-text-secondary">{text}</p>
+    <Link href={folder.href} className="group flex w-[152px] flex-col items-center gap-3 rounded-large p-2 text-center">
+      <FolderIcon papers={folder.papers} />
+      <span className="flex flex-col">
+        <span className="text-title-s text-text-primary">{folder.name}</span>
+        <span className="text-label-m text-text-secondary">{folder.count}</span>
+      </span>
+    </Link>
+  );
+}
+
+/** A prototype in a folder: its live preview, name and one line on it. Variants say what they're a variant of. */
+export function PrototypeCard({ p, originalTitle }: { p: Prototype; originalTitle?: string }) {
+  return (
+    <Link href={`/prototypes/${p.slug}`} className="pt-tile flex-col overflow-hidden">
+      <div className="relative h-[200px] shrink-0 overflow-hidden border-b border-border-primary bg-surface-tertiary">
+        <LiveThumb p={p} />
+      </div>
+      <div className="flex flex-1 flex-col gap-1 p-4">
+        {p.variantOf && <span className="text-label-m text-text-brand">Variant of {originalTitle ?? p.variantOf}</span>}
+        <h3 className="text-title-m">{p.title}</h3>
+        <p className="line-clamp-2 text-body-m text-text-secondary">{p.variantOf ? p.variantNote : p.summary}</p>
+        {(p.public || p.status === "hidden") && (
+          <div className="mt-1 flex gap-1">
+            {p.public && <span className="pt-badge">Public link</span>}
+            {p.status === "hidden" && <span className="pt-badge">Hidden</span>}
+          </div>
+        )}
       </div>
     </Link>
   );
 }
 
-/** A prototype in the gallery. Its variants are counted, not shown as separate cards. */
-export function PrototypeCard({ p, variants = 0 }: { p: Prototype; variants?: number }) {
-  const icon = p.products[0] ? productIcon(p.products[0]) : "deployed_code";
+/** A document in the Docs folder, drawn as a page with its title on it. */
+export function DocCard({ href, kind, title, summary, meta }: { href: string; kind: string; title: string; summary: string; meta?: string }) {
   return (
-    <Link href={`/prototypes/${p.slug}`} className="pt-card flex flex-col overflow-hidden">
-      <div className="aspect-[16/9] border-b border-border-primary bg-surface-secondary">
-        {p.cover ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={p.cover} alt="" className="size-full object-cover" />
-        ) : (
-          <div className="flex size-full flex-col items-center justify-center gap-2">
-            <Icon name={icon} size={24} className="text-icon-brand" />
-            <span className="text-label-m text-text-secondary">
-              {p.kind === "code" ? `${FRAME_LABEL[p.frame]} prototype` : p.kind === "embed" ? "Embedded from elsewhere" : "Opens elsewhere"}
-            </span>
+    <Link href={href} className="pt-tile flex-col overflow-hidden">
+      <div className="relative h-[136px] shrink-0 overflow-hidden border-b border-border-primary bg-surface-tertiary" aria-hidden="true">
+        <div className="absolute left-1/2 top-6 w-[176px] -translate-x-1/2 -rotate-1 rounded-[4px] border border-[var(--paper-line)] bg-[var(--paper)] px-3 pb-8 pt-3">
+          <p className="line-clamp-2 text-label-s font-semibold text-[var(--paper-ink)]">{title}</p>
+          <div className="mt-2 flex flex-col gap-1">
+            {[100, 92, 96, 70, 88, 94].map((w, i) => (
+              <span key={i} className="block h-1 rounded-round bg-[var(--paper-line)]" style={{ width: `${w}%` }} />
+            ))}
           </div>
-        )}
+        </div>
       </div>
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        {(p.variantOf || p.public || variants > 0 || p.status === "hidden") && (
-          <div className="flex flex-wrap gap-1">
-            {p.variantOf && <span className="pt-badge pt-badge-brand">Variant</span>}
-            {variants > 0 && <span className="pt-badge pt-badge-brand">{variants === 1 ? "1 variant" : `${variants} variants`}</span>}
-            {p.public && <span className="pt-badge">Public link</span>}
-            {p.status === "hidden" && <span className="pt-badge">Hidden</span>}
-          </div>
-        )}
-        <h3 className="text-title-m">{p.title}</h3>
-        <p className="line-clamp-2 text-body-s text-text-secondary">{p.summary}</p>
-        <p className="mt-auto pt-2 text-label-m text-text-secondary">{p.products.length ? p.products.map(productName).join(" · ") : "Not tied to one product"}</p>
+      <div className="flex flex-1 flex-col gap-1 p-4">
+        <span className="text-label-m text-text-secondary">{kind}</span>
+        <h3 className="text-title-m">{title}</h3>
+        {summary && <p className="line-clamp-2 text-body-m text-text-secondary">{summary}</p>}
+        {meta && <p className="mt-auto pt-2 text-label-m text-text-secondary">{meta}</p>}
       </div>
     </Link>
   );
@@ -80,27 +84,22 @@ export function EntryCard({ e }: { e: CatalogEntry }) {
         {e.title}
         {link?.external && <Icon name="open_in_new" size={16} className="ml-1 align-[-2px] text-icon-brand" />}
       </h3>
-      <p className="text-body-s text-text-secondary">{e.summary}</p>
+      <p className="line-clamp-3 text-body-m text-text-secondary">{e.summary}</p>
       {e.useWhen && (
-        <p className="text-body-s">
+        <p className="line-clamp-3 text-body-s">
           <span className="text-text-secondary">Use it for: </span>
           {e.useWhen}
         </p>
       )}
-      {(where || e.products.length > 0) && (
-        <div className="mt-auto flex flex-col gap-1 pt-2 text-body-s text-text-secondary">
-          {e.products.length > 0 && <span>{e.products.map(productName).join(" · ")}</span>}
-          {where && (
-            <span className="flex items-start gap-1">
-              <Icon name="location_on" size={16} className="mt-0.5" />
-              <span className="min-w-0 break-words">{where}</span>
-            </span>
-          )}
-        </div>
+      {where && (
+        <p className="mt-auto flex items-start gap-1 pt-2 text-body-s text-text-secondary">
+          <Icon name="location_on" size={16} className="mt-0.5" />
+          <span className="min-w-0 break-words">{where}</span>
+        </p>
       )}
     </>
   );
-  const cls = "pt-card flex flex-col gap-2 p-4";
+  const cls = "pt-tile flex flex-col gap-2 p-4";
   if (!link) return <div className={cls}>{body}</div>;
   if (link.external)
     return (
@@ -115,7 +114,7 @@ export function EntryCard({ e }: { e: CatalogEntry }) {
   );
 }
 
-/** Products as chips that lead to each product's page. Not for use inside another link. */
+/** Products as chips that lead to each product's folder. Not for use inside another link. */
 export function ProductChips({ ids }: { ids: string[] }) {
   if (!ids.length) return null;
   return (

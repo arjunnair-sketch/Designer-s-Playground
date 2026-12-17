@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Banner } from "@/components/Banner";
 import { CardGrid, EntryCard, PrototypeCard } from "@/components/Cards";
-import { EmptyState, PageHeader, SectionTitle, Shell } from "@/components/Shell";
-import { entriesForProduct, galleryCards, productById, products, prototypesForProduct, variantsOf } from "@/lib/hub";
+import { EmptyState, Page, SectionTitle } from "@/components/Shell";
+import { productContents } from "@/lib/folders";
+import { productById, products, prototypeBySlug } from "@/lib/hub";
 
 export const dynamicParams = false;
 
@@ -15,47 +17,42 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return { title: productById(id)?.name ?? "Product" };
 }
 
-export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ProductFolder({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const product = productById(id);
   if (!product) notFound();
-  const cards = galleryCards(prototypesForProduct(id));
-  const entries = entriesForProduct(id);
+  const { prototypes, entries } = productContents(id);
 
   return (
-    <Shell>
-      <PageHeader
-        back={{ href: "/products", label: "All products" }}
-        title={product.name}
-        description={`Everything the team keeps for ${product.name}: prototypes, projects, films, files and references.`}
-      />
-      <section className="mb-12">
-        <SectionTitle title="Prototypes" />
-        {cards.length ? (
+    <Page crumbs={[{ href: "/", label: "Playground" }, { label: product.name }]}>
+      <Banner title={product.name} name={id} />
+      {prototypes.length > 0 && (
+        <div className="mt-6">
           <CardGrid>
-            {cards.map((p) => (
-              <PrototypeCard key={p.slug} p={p} variants={variantsOf(p.slug).length} />
+            {prototypes.map((p) => (
+              <PrototypeCard key={p.slug} p={p} originalTitle={p.variantOf ? prototypeBySlug(p.variantOf)?.title : undefined} />
             ))}
           </CardGrid>
-        ) : (
-          <EmptyState
-            title={`No prototypes for ${product.name} yet`}
-            text={`Ask Claude in the playground's repository: "Create a prototype for ${product.name} that …". It appears here once its pull request is merged.`}
-          />
-        )}
-      </section>
-      <section>
-        <SectionTitle title="From the hub" />
-        {entries.length ? (
+        </div>
+      )}
+      {entries.length > 0 && (
+        <>
+          <SectionTitle title="From the hub" first={prototypes.length === 0} />
           <CardGrid>
             {entries.map((e) => (
               <EntryCard key={e.id} e={e} />
             ))}
           </CardGrid>
-        ) : (
-          <EmptyState title="Nothing in the hub yet" text={`When a project, film or file is harvested into the hub for ${product.name}, it shows up here.`} />
-        )}
-      </section>
-    </Shell>
+        </>
+      )}
+      {prototypes.length === 0 && entries.length === 0 && (
+        <div className="mt-6">
+          <EmptyState
+            title={`Nothing for ${product.name} yet`}
+            text={`Ask Claude in the playground's repository: "Create a prototype for ${product.name} that …". It appears here once its pull request is merged. Projects, films and files harvested into the hub for ${product.name} show up here too.`}
+          />
+        </div>
+      )}
+    </Page>
   );
 }

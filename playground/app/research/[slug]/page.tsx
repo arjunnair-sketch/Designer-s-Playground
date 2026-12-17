@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DocLayout } from "@/components/DocLayout";
-import { PageHeader, Shell } from "@/components/Shell";
+import { Page, PageTitle } from "@/components/Shell";
 import { docByRoute, research } from "@/lib/hub";
 
 export const dynamicParams = false;
@@ -21,9 +21,9 @@ export default async function ResearchDocPage({ params }: { params: Promise<{ sl
   const doc = docByRoute(`/research/${slug}`);
   if (!doc) notFound();
   return (
-    <Shell>
-      <PageHeader back={{ href: "/research", label: "All research" }} title={doc.title} description={doc.fromBody ? undefined : doc.summary} />
+    <Page crumbs={[{ href: "/", label: "Playground" }, { href: "/docs", label: "Docs" }, { label: doc.title }]}>
+      <PageTitle title={doc.title} description={doc.fromBody ? undefined : doc.summary} />
       <DocLayout doc={doc} />
-    </Shell>
+    </Page>
   );
 }

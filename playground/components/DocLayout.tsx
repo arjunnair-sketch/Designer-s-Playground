@@ -22,7 +22,7 @@ export function DocLayout({ doc, side, sideTitle = "In this folder", footer }: {
       </article>
       {side && side.length > 1 && (
         <aside className="order-first lg:order-none">
-          <nav className="pt-card p-2 lg:sticky lg:top-[136px]" aria-label={sideTitle}>
+          <nav className="pt-tile flex-col p-2 lg:sticky lg:top-4" aria-label={sideTitle}>
             <p className="px-2 pb-2 pt-1 text-label-m text-text-secondary">{sideTitle}</p>
             <ul className="flex flex-col">
               {side.map((s) => (

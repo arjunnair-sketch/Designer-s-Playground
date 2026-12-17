@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DocLayout } from "@/components/DocLayout";
-import { PageHeader, Shell } from "@/components/Shell";
+import { Page, PageTitle } from "@/components/Shell";
 import { docByRoute, playbooks } from "@/lib/hub";
 import { playbookSide } from "../side";
 
@@ -22,9 +22,9 @@ export default async function PlaybookFilePage({ params }: { params: Promise<{ s
   const doc = docByRoute(`/playbooks/${skill}/${file}`);
   if (!playbook || !doc) notFound();
   return (
-    <Shell>
-      <PageHeader back={{ href: playbook.route, label: playbook.title }} title={doc.title} description={doc.fromBody ? undefined : doc.summary} />
+    <Page crumbs={[{ href: "/", label: "Playground" }, { href: "/docs", label: "Docs" }, { href: playbook.route, label: playbook.title }, { label: doc.title }]}>
+      <PageTitle title={doc.title} description={doc.fromBody ? undefined : doc.summary} />
       <DocLayout doc={doc} side={playbookSide(playbook, doc.route)} sideTitle="In this playbook" />
-    </Shell>
+    </Page>
   );
 }

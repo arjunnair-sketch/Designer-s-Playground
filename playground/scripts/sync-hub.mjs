@@ -122,7 +122,9 @@ for (const slug of existsSync(join(HUB, "projects")) ? readdirSync(join(HUB, "pr
 }
 
 const research = [];
-routeByHubPath.set("research", "/research");
+routeByHubPath.set("skills", "/docs");
+routeByHubPath.set("projects", "/docs");
+routeByHubPath.set("research", "/docs");
 for (const f of walk(join(HUB, "research"))) {
   if (!f.endsWith(".md") || f === "README.md" || f.includes("/")) continue;
   const slug = slugify(f);
@@ -130,8 +132,8 @@ for (const f of walk(join(HUB, "research"))) {
   research.push({ slug, route: `/research/${slug}` });
 }
 
-routeByHubPath.set("assets", "/assets");
-if (existsSync(join(HUB, "assets", "README.md"))) addDoc("assets/README.md", "/assets", "assets", "assets", true);
+routeByHubPath.set("assets", "/design-system");
+if (existsSync(join(HUB, "assets", "README.md"))) addDoc("assets/README.md", "/design-system", "assets", "assets", true);
 
 // ---------- Markdown ----------
 
@@ -190,7 +192,7 @@ for (const r of research) Object.assign(r, { title: docByRoute.get(r.route)?.tit
 const catalog = readJSON(join(HUB, "catalog.json")).map(({ id, data }) => {
   const hubPath = data.hubPath || "";
   let route = "";
-  if (hubPath) route = data.type === "asset" ? `/assets#${id}` : routeByHubPath.get(hubPath.replace(/\/+$/, "")) || "";
+  if (hubPath) route = data.type === "asset" ? `/design-system#${id}` : routeByHubPath.get(hubPath.replace(/\/+$/, "")) || "";
   return {
     id,
     type: data.type,

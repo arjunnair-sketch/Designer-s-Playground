@@ -32,8 +32,19 @@ export function ControlPanel<V extends ControlValues>({
   onChange: (next: V) => void;
 }) {
   // Open on larger screens; on a phone it would cover the prototype, so it starts as a button.
+  // In a gallery card's live preview it doesn't show at all.
   const [open, setOpen] = useState<boolean | null>(null);
-  useEffect(() => setOpen(window.matchMedia("(min-width: 640px)").matches), []);
+  const [inPreview, setInPreview] = useState(false);
+  useEffect(() => {
+    let preview = false;
+    try {
+      preview = Boolean(window.frameElement?.hasAttribute("data-thumbnail"));
+    } catch {
+      /* framed by another site: not a preview */
+    }
+    setInPreview(preview);
+    setOpen(window.matchMedia("(min-width: 640px)").matches);
+  }, []);
   const set =(key: string, value: string | number | boolean) => onChange({ ...values, [key]: value });
   const randomize = () => {
     const next: ControlValues = { ...values };
@@ -43,7 +54,7 @@ export function ControlPanel<V extends ControlValues>({
     onChange(next as V);
   };
 
-  if (open === null) return null;
+  if (open === null || inPreview) return null;
   if (!open) {
     return (
       <button type="button" className="pt-btn pt-btn-primary pt-btn-icon fixed bottom-4 right-4 z-50 shadow-elevation-3" aria-label={title} title={title} onClick={() => setOpen(true)}>

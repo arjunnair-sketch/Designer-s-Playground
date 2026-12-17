@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ProductChips } from "@/components/Cards";
 import { DocLayout } from "@/components/DocLayout";
 import { Icon } from "@/components/Icon";
-import { PageHeader, Shell } from "@/components/Shell";
+import { Page, PageTitle } from "@/components/Shell";
 import { catalog, docByRoute, projects } from "@/lib/hub";
 import { projectSide } from "./side";
 
@@ -25,8 +25,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   if (!project || !doc) notFound();
   const entry = catalog.find((e) => e.route === project.route);
   return (
-    <Shell>
-      <PageHeader back={{ href: "/projects", label: "All projects" }} title={doc.title} description={doc.fromBody ? undefined : doc.summary}>
+    <Page crumbs={[{ href: "/", label: "Playground" }, { href: "/docs", label: "Docs" }, { label: doc.title }]}>
+      <PageTitle title={doc.title} description={doc.fromBody ? undefined : doc.summary}>
         <div className="flex flex-wrap items-center gap-2 pt-2">
           {entry && <ProductChips ids={entry.products} />}
           {entry?.url && (
@@ -36,8 +36,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             </a>
           )}
         </div>
-      </PageHeader>
+      </PageTitle>
       <DocLayout doc={doc} side={projectSide(project, doc.route)} sideTitle="Project notes" />
-    </Shell>
+    </Page>
   );
 }

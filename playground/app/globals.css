@@ -46,7 +46,63 @@
 
   --elevation-3: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 4px 8px 3px rgba(0, 0, 0, 0.15);
 
+  /* Not theme tokens: objects drawn in the playground, the same in both themes. */
+  --folder-back: #125abe; /* Buttons/Primary Pressed */
+  --folder-front: #1770ee; /* Buttons/Primary */
+  --paper: #ffffff;
+  --paper-ink: #000000;
+  --paper-line: #e5e5e5;
+  --paper-tint: #e8f1fd;
+  --device: #1f1f1f; /* a phone or tablet's bezel */
+  --banner-base: #061733; /* the deepest navy of the brand blue, as in the house films */
+
   color-scheme: light;
+}
+
+/*
+  Dark theme for the playground's own pages (prototypes keep their own look).
+  Pantheon's POS Dark values weren't available when this was written, so these
+  follow its documented rule (the grey ramp inverts, brand blue stays) and keep
+  the same token names. Replace them with POS Dark's exact values when you have them.
+*/
+:root[data-theme="dark"] {
+  --surface-primary: #0a0a0a;
+  --surface-secondary: #141414;
+  --surface-tertiary: #1f1f1f;
+  --surface-brand: #0f2445;
+  --surface-brand-secondary: #2a1416;
+  --surface-accent-navy-blue: #0c1e3a;
+  --surface-error: #2b110f;
+  --surface-warning: #2b240c;
+  --surface-success: #0c2617;
+
+  --text-primary: #ffffff;
+  --text-secondary: #a3a3a3;
+  --text-tertiary: #737373;
+  --text-disabled: #5c5c5c;
+  --text-invert: #ffffff;
+  --text-brand: #5c9cf5;
+  --text-error: #f0706a;
+
+  --border-primary: #262626;
+  --border-strong: #525252;
+  --border-brand: #5c9cf5;
+  --border-error: #f0706a;
+  --border-disabled: #333333;
+
+  --icon-primary: #ffffff;
+  --icon-brand: #5c9cf5;
+  --icon-invert: #ffffff;
+  --icon-error: #f0706a;
+
+  --buttons-primary: #1770ee;
+  --buttons-primary-pressed: #125abe;
+  --buttons-tonal: #0f2445;
+  --buttons-tonal-pressed: #16325f;
+  --buttons-tertiary: #141414;
+  --buttons-disabled: #1f1f1f;
+
+  color-scheme: dark;
 }
 
 @theme {
@@ -232,6 +288,17 @@
     border-color: transparent;
     cursor: not-allowed;
   }
+
+  /* Tiles: the playground's gallery cards. Surface/Secondary on the page, 1px Border/Primary, Square/Large, no shadow. */
+  .pt-tile {
+    background: var(--surface-secondary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-large);
+    color: inherit;
+    text-decoration: none;
+  }
+  a.pt-tile { display: flex; transition: border-color 120ms ease; }
+  a.pt-tile:hover { border-color: var(--border-strong); }
 
   /* Cards: Surface/Primary, 1px Border/Primary, Square/Medium, never a shadow. */
   .pt-card {

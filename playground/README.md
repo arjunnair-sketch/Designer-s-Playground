@@ -1,6 +1,6 @@
 # Petpooja Playground
 
-A shared home for the design team's prototypes, for every Petpooja product. It also shows the hub's playbooks, projects, assets, references and research, so everything sits in one place. Each prototype is one folder under `prototypes/`.
+A shared home for the design team's prototypes, for every Petpooja product. The home page shows folders: Docs (playbooks, project notes, research), Design system (Pantheon and the hub's final files), one folder per product, and References. Open one to see what's inside; the search box looks through every folder at once, including the full text of the docs. Each prototype is one folder under `prototypes/`.
 
 Claude reads [CLAUDE.md](CLAUDE.md), which holds every rule and recipe, so your requests only need to say *what* you want.
 
@@ -38,7 +38,7 @@ Ask for a variant and say what it should test:
 
 > Make a variant of Split the bill where the captain splits by seat instead of by guest. Keep the original as it is.
 
-The original stays untouched. The variant opens as one of the prototype's "Versions", so you can switch between them. When you've decided, say which one won: the others leave the gallery but keep their pages.
+The original stays untouched. The variant gets its own card next to the original, labelled "Variant of …", and each prototype page has a Versions switcher. When you've decided, say which one won: the others leave the folder but keep their pages.
 
 ## Bringing in something you already built
 
@@ -58,7 +58,7 @@ The original stays untouched. The variant opens as one of the prototype's "Versi
 ## Running it yourself
 
 ```bash
-npm run dev       # http://localhost:3000, no password on your own computer
+npm run dev       # http://localhost:3000 (or the next free port), no password on your own computer
 npm run check     # the hub data, the type check and a production build
 ```
 
