@@ -165,6 +165,25 @@
     }
   },
   {
+    "id": "skill-agentation",
+    "data": {
+      "type": "skill",
+      "title": "Agentation (click-to-annotate feedback)",
+      "url": "https://www.agentation.com/",
+      "location": "React: npm install agentation -D. Claude Code: claude mcp add agentation -- npx -y agentation-mcp server. Plain HTML prototypes (no React): drop-in script and preview server in AP/agentation, see its README.",
+      "summary": "Click any element on a prototype, type what should change, and Claude gets the note with the element's selector, text and styles. A toolbar plus a local MCP server, so Claude Code can read, answer and resolve each note. Free for internal use (PolyForm Shield licence).",
+      "useWhen": "Giving or collecting UI feedback on an HTML or React prototype for Claude to fix: pin each note to the exact element instead of describing it in chat or a screen recording.",
+      "tags": [
+        "feedback",
+        "annotation",
+        "prototyping",
+        "mcp",
+        "claude code"
+      ],
+      "availability": "install"
+    }
+  },
+  {
     "id": "project-merchantapp-film",
     "data": {
       "type": "project",
