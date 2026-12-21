@@ -7,9 +7,10 @@ The playground is the Next.js app in this folder of the Petpooja Design Hub. It 
 | Path | What lives there |
 | --- | --- |
 | `prototypes/<name>/` | One prototype: `meta.json`, `Prototype.tsx`, and an optional `cover.png` |
-| `app/` | The playground's own pages: the home page of folders, a folder per product, Docs, Design system, References, and each prototype's page. Prototypes never go here |
+| `app/` | The playground's own pages: the home page of folders, a folder per product (with folders inside it, such as Billing > Inventory), Docs, Design system, References, and each prototype's page. Prototypes never go here |
 | `components/` | Shared pieces: `Icon`, `TextField`, `ControlPanel`, `Banner`, `FolderIcon`, `DeviceViewer`, `LiveThumb`, cards |
 | `lib/` | `hub.ts` (the data), `folders.ts` (what each folder holds), `products.ts` (an icon per product), `auth.ts` (the team password) |
+| `public/static/<name>/` | A ready-made HTML page or build the playground hosts itself, shown by an `embed` prototype |
 | `scripts/sync-hub.mjs` | Builds the data from the hub and checks every `meta.json` |
 | `generated/`, `public/hub/`, `public/covers/`, `public/storybook/`, `public/search-index.json` | Written by the sync script. Never edit them; git ignores them. `public/storybook/` is a copy of the hub's `storybook/`: change it there |
 
@@ -24,6 +25,7 @@ The playground is the Next.js app in this folder of the Petpooja Design Hub. It 
    - No shadows, except on things that float over the page (`shadow-elevation-3`, as on the control panel). Cards get a 1px border. No gradients.
    - The playground's own pages have a light and a dark theme (the switch at the top right). A prototype keeps its own look in both, so build it for Pantheon's POS Light unless the request says otherwise. The dark values in `app/globals.css` follow Pantheon's rule for POS Dark (the grey ramp inverts) until its exact tokens are copied in.
    - The painted banners, folder drawings and device frames are the playground's own illustrations, kept in the brand blue. Don't reuse them inside prototypes.
+   - One exception: the inventory revamp in Billing has its own library, which replaces Pantheon there. Its files and rules are in `public/static/inventory-table/`. Follow its `CLAUDE.md` for inventory screens and don't restyle it. Its sample names differ from the design lead's master copy, because this repository is public: keep them that way when a new copy comes in.
 2. **The repository is public.** No secrets, keys, passwords, personal data, merchant or customer data, test-account names, third-party logos or voice recordings. Keys go in Vercel's environment settings, never in code. Why: anyone can read this repository.
 3. **Real product, demo business.** Use Petpooja's real product names and the products' own labels. For a restaurant, use the demo brand Delhi Darbar and its variants (Delhi Darbar (North), Delhi Darbar 1). Every number on a screen agrees with every other.
 4. **Never overwrite a prototype to try an idea.** Make a variant (below). Why: people compare versions side by side, and someone may be reviewing the original.
@@ -49,6 +51,8 @@ The playground is the Next.js app in this folder of the Petpooja Design Hub. It 
      "frame": "phone"
    }
    ```
+
+   To put it in a folder inside its product, add `"folder": "Inventory"`. The folder appears by itself, and prototypes with the same folder name share it.
 
    `products` are ids from the hub's `products.json` (the list can be empty); the prototype shows in each product's folder, or in Other prototypes when the list is empty. `frame` is the device it opens in: `phone`, `tablet`, `desktop` or `full`.
 4. Write `Prototype.tsx`: a default-exported React component. Put `"use client";` at the top if it has state, effects or event handlers. Fill the screen (`min-h-dvh`) and design for the frame's size. The first render must be the same on the server and in the browser: `Date.now()` and `Math.random()` go inside effects or event handlers only.

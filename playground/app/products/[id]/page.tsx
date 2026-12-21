@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Banner } from "@/components/Banner";
-import { CardGrid, EntryCard, PrototypeCard } from "@/components/Cards";
+import { CardGrid, EntryCard, FolderTile, PrototypeCard } from "@/components/Cards";
 import { EmptyState, Page, SectionTitle } from "@/components/Shell";
 import { productContents } from "@/lib/folders";
 import { productById, products, prototypeBySlug } from "@/lib/hub";
@@ -21,11 +21,18 @@ export default async function ProductFolder({ params }: { params: Promise<{ id: 
   const { id } = await params;
   const product = productById(id);
   if (!product) notFound();
-  const { prototypes, entries } = productContents(id);
+  const { all, folders, prototypes, entries } = productContents(id);
 
   return (
     <Page crumbs={[{ href: "/", label: "Playground" }, { label: product.name }]}>
       <Banner title={product.name} name={id} />
+      {folders.length > 0 && (
+        <div className="mt-6 flex flex-wrap gap-2">
+          {folders.map((f) => (
+            <FolderTile key={f.id} folder={f} />
+          ))}
+        </div>
+      )}
       {prototypes.length > 0 && (
         <div className="mt-6">
           <CardGrid>
@@ -37,7 +44,7 @@ export default async function ProductFolder({ params }: { params: Promise<{ id: 
       )}
       {entries.length > 0 && (
         <>
-          <SectionTitle title="From the hub" first={prototypes.length === 0} />
+          <SectionTitle title="From the hub" first={all.length === 0} />
           <CardGrid>
             {entries.map((e) => (
               <EntryCard key={e.id} e={e} />
@@ -45,7 +52,7 @@ export default async function ProductFolder({ params }: { params: Promise<{ id: 
           </CardGrid>
         </>
       )}
-      {prototypes.length === 0 && entries.length === 0 && (
+      {all.length === 0 && entries.length === 0 && (
         <div className="mt-6">
           <EmptyState
             title={`Nothing for ${product.name} yet`}

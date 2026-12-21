@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Table components · new library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<link rel="stylesheet" href="lib/tokens.css">
+<link rel="stylesheet" href="lib/controls.css">
+<link rel="stylesheet" href="lib/table.css">
+<style>
+  body { margin: 0; font-family: var(--font); color: var(--text); background: var(--surface-quiet); -webkit-font-smoothing: antialiased; }
+  .doc { max-width: 1480px; margin: 0 auto; padding: 40px 40px 120px; }
+  .doc-top { display: flex; align-items: flex-end; gap: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+  .doc-kicker { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+  .doc-title { margin: 6px 0 4px; font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -.01em; }
+  .doc-lead { margin: 0; font-size: 14px; line-height: 22px; color: var(--text-2); max-width: 760px; }
+  .doc-ctrls { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .seg { display: inline-flex; padding: 3px; gap: 2px; background: var(--n-75); border-radius: var(--r-6); }
+  .seg button { all: unset; cursor: pointer; height: 30px; padding: 0 12px; border-radius: 4px; font-size: 13px; font-weight: 500; color: var(--text-2); display: inline-flex; align-items: center; }
+  .seg button[aria-pressed="true"] { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(16,24,40,.08); }
+  .seg button:focus-visible { box-shadow: var(--focus-ring); }
+  .doc-nav { position: sticky; top: 0; z-index: 20; display: flex; gap: 4px; padding: 10px 0; margin-bottom: 8px; background: var(--surface-quiet); border-bottom: 1px solid var(--line-soft); }
+  .doc-nav a { font-size: 13px; color: var(--text-2); text-decoration: none; padding: 6px 10px; border-radius: 6px; }
+  .doc-nav a:hover { background: var(--n-75); color: var(--text); }
+
+  .sec { padding-top: 40px; scroll-margin-top: 56px; }
+  .sec h2 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; }
+  .sec > p { margin: 4px 0 16px; font-size: 13px; line-height: 20px; color: var(--text-2); max-width: 820px; }
+  .sec h3 { margin: 28px 0 10px; font-size: 13px; font-weight: 600; color: var(--text); }
+
+  /* spec matrix */
+  .spec .tbl { table-layout: fixed; }
+  .spec col.c-label { width: 220px; }
+  .spec .lbl { padding: 0 16px; height: var(--row-h); border-bottom: 1px solid var(--line-soft); background: var(--surface-quiet); vertical-align: middle; border-right: 1px solid var(--line-soft); }
+  .spec .lbl b { display: block; font-size: 13px; font-weight: 600; line-height: 18px; }
+  .spec .lbl span { display: block; font-size: 11px; line-height: 16px; color: var(--text-2); }
+  .spec .th.col-state { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); font-weight: 600; }
+  .spec tbody tr:hover .td:not(.is-hover):not(.is-selected) { background: var(--surface); }
+  .spec tbody tr:hover .td.is-selected:not(.is-hover) { background: var(--accent-tint); }
+  .spec .td + .td, .spec .lbl + .td { border-left: 1px dashed var(--line-soft); }
+  .spec .na { color: var(--text-3); font-size: 12px; }
+  .spec tr.group-row .lbl { background: var(--n-50); height: 32px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); }
+  .spec tr.group-row td.fill { background: var(--n-50); border-bottom: 1px solid var(--line-soft); }
+
+  /* icon placement cards */
+  .place { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .place-card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+  .place-card h4 { margin: 0 0 2px; font-size: 13px; font-weight: 600; }
+  .place-card p { margin: 0 0 12px; font-size: 12px; line-height: 18px; color: var(--text-2); }
+  .place-card .demo { border: 1px dashed var(--n-300); border-radius: 6px; overflow: hidden; }
+  .place-card .demo .tbl-frame { border: 0; border-radius: 0; }
+  .measure { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .measure span { font-size: 11px; font-weight: 500; color: var(--accent); background: var(--accent-tint); border-radius: 4px; padding: 2px 6px; }
+  .rules { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; margin-top: 16px; }
+  .rule { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; font-size: 12px; line-height: 18px; color: var(--text-2); }
+  .rule b { display: block; color: var(--text); font-size: 13px; margin-bottom: 4px; }
+
+  .entry-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .entry-grid > div, .entry-wide > div { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+  .entry-wide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; align-items: start; }
+  .entry-grid .cap, .entry-wide .cap { margin-bottom: 12px; }
+  .demo-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .demo-stack { display: flex; flex-direction: column; gap: 12px; }
+  .inline-dialog { position: static; animation: none; box-shadow: 0 1px 2px rgba(16,24,40,.06); border: 1px solid var(--line); width: 100%; }
+  .inline-toast { position: static; transform: none; animation: none; display: inline-flex; }
+  .inline-pop { position: static; animation: none; display: inline-block; }
+  .nest-states { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  #nested .measure { margin-top: 12px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+  .cap { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); margin: 0 0 8px; }
+
+  .swatches { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 12px; }
+  .sw { background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-size: 12px; }
+  .sw i { display: block; height: 44px; border-bottom: 1px solid var(--line-soft); }
+  .sw div { padding: 8px 10px; line-height: 16px; } .sw b { display: block; font-weight: 600; } .sw span { color: var(--text-2); }
+  .specs-list { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+  .specs-list table { width: 100%; border-collapse: collapse; font-size: 12px; background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .specs-list td { padding: 8px 12px; border-bottom: 1px solid var(--line-soft); } .specs-list td:last-child { text-align: right; color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .specs-list caption { text-align: left; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); padding-bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="doc">
+
+  <header class="doc-top">
+    <div>
+      <div class="doc-kicker">New component library · Table</div>
+      <h1 class="doc-title">Table cells, rows and table chrome</h1>
+      <p class="doc-lead">Every body cell is a content type × a state × a density. Numbers always right-align. Icons are Lucide, 1.75 stroke, and sit in one of five fixed places. Change density here and every table on the page follows.</p>
+    </div>
+    <div class="doc-ctrls">
+      <span class="doc-kicker">Density</span>
+      <div class="seg" id="density" role="group" aria-label="Density">
+        <button data-density-set="compact" aria-pressed="false">Compact · 44</button>
+        <button data-density-set="default" aria-pressed="true">Default · 56</button>
+        <button data-density-set="comfortable" aria-pressed="false">Comfortable · 64</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="doc-nav">
+    <a href="#header-cells">Header cells</a>
+    <a href="#groups">Grouped headers</a>
+    <a href="#body-cells">Body cells</a>
+    <a href="#input-cells">Input cells</a>
+    <a href="#icons">Icon placement</a>
+    <a href="#badges">Status badges</a>
+    <a href="#rows">Rows</a>
+    <a href="#nested">Nested table</a>
+    <a href="#entry">Entry pages</a>
+    <a href="#chrome">Toolbar · total · footer</a>
+    <a href="#states">Empty · loading · error</a>
+    <a href="#live">Live table</a>
+    <a href="#tokens">Tokens</a>
+  </nav>
+
+  <!-- ============ HEADER CELLS ============ -->
+  <section class="sec" id="header-cells">
+    <h2>Header cells</h2>
+    <p>44px tall, tinted background, 13px semibold. Numeric headers right-align with their column, and the sort arrow sits on the outer edge so the label lines up with the numbers below it. Only sortable columns show an arrow.</p>
+    <div class="tbl-frame spec" id="m-head"></div>
+  </section>
+
+  <!-- ============ GROUPED HEADERS ============ -->
+  <section class="sec" id="groups">
+    <h2>Grouped headers · two rows of column names</h2>
+    <p>When columns belong together (what came in, what went out, does it add up), a short group label sits over them and the column row keeps plain names. A line starts each group and runs down through every row, so you can follow a group while reading across. Try it: scroll sideways (Raw material stays frozen), scroll down (both header rows stay together), sort by Raw material or Difference.</p>
+    <div class="tbl-frame" id="t-groups" data-live>
+      <div class="tbl-scroll" style="max-height:440px">
+        <table class="tbl" aria-label="Stock summary with column groups">
+          <thead>
+            <tr class="tr-groups">
+              <th class="th-group is-sticky-l is-sticky-edge-l" scope="colgroup">Materials</th>
+              <th class="th-group" colspan="4" scope="colgroup">Available stock</th>
+              <th class="th-group" colspan="7" scope="colgroup">Stock movements</th>
+              <th class="th-group" colspan="3" scope="colgroup">Reconciliation</th>
+            </tr>
+            <tr id="groups-head"></tr>
+          </thead>
+          <tbody id="groups-body"></tbody>
+        </table>
+      </div>
+      <div class="tbl-footer"><span>Quantities in purchase unit · N/A = opening stock unavailable · Difference = closing stock − closing summary</span></div>
+    </div>
+    <div class="measure"><span>group row 32 (label centred, 8 above and below) · column row 44 · both sticky</span><span>group row n-100 (darker) · column row n-50 (lighter)</span><span>group label 10/16 semibold caps · secondary</span><span>label over the group's first column, left-aligned</span><span>1px --line at each group start, header to last row</span><span>frozen edge = the first group's line</span><span>no lines inside a group</span></div>
+    <div class="rules">
+      <div class="rule"><b>When to group</b>Two or more columns that answer one question: what came in, what went out, does it add up. If the columns don't share a meaning, or the table has under 6 columns, don't group.</div>
+      <div class="rule"><b>Every column has a group</b>The first column gets one too ("Materials"), so the header reads as one block. A checkbox or action column sits inside the nearest group's cell, never alone.</div>
+      <div class="rule"><b>Two rows, never three</b>One level of groups only. If it needs more structure, split it with tabs or a second table.</div>
+      <div class="rule"><b>Short labels, plain names</b>Group label: 1–2 words, caps, 10px, secondary, on the darker group row (n-100) above the lighter column row (n-50). Column names drop the group's word: "Consumed (D)" under Stock movements, not "Consumed stock".</div>
+      <div class="rule"><b>A line starts each group</b>1px line from the group label down through every row. No lines between columns inside a group, so the groups stay easy to see.</div>
+      <div class="rule"><b>Sorting stays on the column row</b>Group labels never sort, filter or open a menu. They are labels only.</div>
+      <div class="rule"><b>Sticky together</b>Both header rows stick when the table scrolls down. A frozen column freezes its group cell, and the frozen edge doubles as that group's line.</div>
+      <div class="rule"><b>Build it</b><code>tr.tr-groups</code> with <code>th.th-group</code> + <code>colspan</code>, then the normal column row. <code>TBL.groups(frame)</code> draws the group lines (<code>TBL.init</code> does it for live tables); call it again after re-rendering rows.</div>
+    </div>
+  </section>
+
+  <!-- ============ BODY CELLS ============ -->
+  <section class="sec" id="body-cells">
+    <h2>Body cells · content type × state</h2>
+    <p>Hover and selected tint the whole row in a real table; they're shown per cell here. Focus is the keyboard ring. Disabled keeps the layout but greys text, icons and badges and blocks clicks.</p>
+    <div class="tbl-frame spec" id="m-body"></div>
+    <h3>Money</h3>
+    <div class="rules">
+      <div class="rule"><b>Money is semibold</b>Every amount in a cell, card or total is 600 weight, so it stands apart from names, dates and numbers like invoice numbers. Use the <code>.money</code> span; never plain text for an amount.</div>
+      <div class="rule"><b>Only money</b>Counts, quantities, dates, phone numbers and document numbers stay regular. If it isn't rupees, it isn't bold.</div>
+      <div class="rule"><b>The line under stays quiet</b>The word or rate under an amount ("Paid", "₹ 42.50 / kg") stays regular in the secondary colour, so the amount still reads first.</div>
+      <div class="rule"><b>₹ and paise</b>Same weight as the rupees, in the secondary colour. Leave the ₹ out of cells when the header already says (₹).</div>
+    </div>
+  </section>
+
+  <!-- ============ INPUT CELLS ============ -->
+  <section class="sec" id="input-cells">
+    <h2>Input cells · editable tables</h2>
+    <p>For stock counts, purchase lines and inline edits. 32px field inside the cell (28px in compact), 4px corners, unit shown inside the field. Number fields right-align like every other number. Errors explain themselves under the field.</p>
+    <div class="tbl-frame spec" id="m-input"></div>
+  </section>
+
+  <!-- ============ ICON PLACEMENT ============ -->
+  <section class="sec" id="icons">
+    <h2>Icon placement</h2>
+    <p>Five places, nothing else. An icon must mean something about the value (type, attachment, direction, navigation); decoration-only icons are not allowed in cells.</p>
+    <div class="place" id="place"></div>
+    <div class="rules">
+      <div class="rule"><b>Size</b>16px in compact and default, 18px in comfortable. Avatars 24 / 28px.</div>
+      <div class="rule"><b>Colour</b>Secondary text colour by default. Status colour only when the icon itself is the status (e.g. a down arrow on a shortage).</div>
+      <div class="rule"><b>Numbers</b>Icon always goes before the number, never after, so digits stay flush right and columns line up.</div>
+      <div class="rule"><b>Library</b>Lucide only, stroke 1.75, never filled. Same icon = same meaning across every table.</div>
+    </div>
+  </section>
+
+  <!-- ============ BADGES ============ -->
+  <section class="sec" id="badges">
+    <h2>Status badges</h2>
+    <p>Five tones. The word carries the meaning; colour supports it. Plain pill with no dot, 26px tall (22px in compact). An icon only when it adds something (e.g. a lock for "Locked").</p>
+    <div class="tbl-frame spec" id="m-badge"></div>
+  </section>
+
+  <!-- ============ ROWS ============ -->
+  <section class="sec" id="rows">
+    <h2>Rows</h2>
+    <p>Row states apply to every cell in the row. Muted is for rows that exist but have nothing to act on (e.g. "no stock entry yet"). Expanded rows open a detail line underneath, or a whole child table (see <a href="#nested" class="cell__link">Nested table</a>).</p>
+    <div class="tbl-frame" id="t-rows" data-live data-custom-sort>
+      <div class="tbl-scroll">
+        <table class="tbl">
+          <thead><tr>
+            <th class="th th-select"><input type="checkbox" class="cb" aria-label="Select all" data-select-all></th>
+            <th class="th" style="width:200px">Row state</th>
+            <th class="th">Vendor</th>
+            <th class="th">Bill no.</th>
+            <th class="th is-num">Amount</th>
+            <th class="th">Status</th>
+            <th class="th th-actions"><span class="sr-only"></span></th>
+          </tr></thead>
+          <tbody id="rows-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ NESTED TABLE ============ -->
+  <section class="sec" id="nested">
+    <h2>Nested table · a table inside a row</h2>
+    <p>When every row owns a list of its own (a bill's items, a recipe's ingredients, a transfer's lines), the row opens a child table underneath it. The parent row and the panel share one tint so they read as one block, and the child uses the same header, cells, pills and row height as the parent. Try it: open and close rows, edit an item with the pencil (the amount updates as you type), add an item, or sort the parent; each bill keeps its items with it.</p>
+    <div class="tbl-frame" id="t-nest" data-live>
+      <div class="tbl-scroll">
+        <table class="tbl" aria-label="Purchase bills with their items">
+          <thead><tr>
+            <th class="th" aria-sort="none" style="min-width:300px"><button class="th-sort" data-key="vendor">Vendor<i data-lucide="arrow-up-down" class="icon"></i></button></th>
+            <th class="th">Bill no.</th>
+            <th class="th" aria-sort="none"><button class="th-sort">Bill date<i data-lucide="arrow-up-down" class="icon"></i></button></th>
+            <th class="th is-num">Items</th>
+            <th class="th is-num" aria-sort="none"><button class="th-sort">Amount<i data-lucide="arrow-up-down" class="icon"></i></button></th>
+            <th class="th">Status</th>
+            <th class="th th-actions"><span class="sr-only">Actions</span></th>
+          </tr></thead>
+          <tbody id="nest-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="measure"><span>indent 48 · under the parent's avatar</span><span>panel padding 0 · 16 · 16 · 48</span><span>panel head 40</span><span>parent row + panel = --nest-bg</span><span>child header n-75</span><span>child frame 8px corner</span><span>rows follow the parent's density</span><span>edited row · 2px blue edge</span></div>
+
+    <h3>Child panel states</h3>
+    <div class="nest-states" id="nest-states"></div>
+
+    <div class="rules">
+      <div class="rule"><b>One level only</b>A child table never opens another table inside it. Deeper detail goes to the record page or a side drawer.</div>
+      <div class="rule"><b>Same parts as the parent</b>Same header, cells, pills and row height; it follows the parent's density. Numbers still right-align.</div>
+      <div class="rule"><b>Title says what's inside</b>Count + the parent it belongs to: "4 items in INV-20431". Child actions sit in the panel head; parent actions stay in the parent row.</div>
+      <div class="rule"><b>Lined up under its parent</b>The panel starts 48px in, under the parent's avatar, so it reads as that row's content, not a new table.</div>
+      <div class="rule"><b>Edit one row at a time</b>The pencil turns the row into fields with a blue left edge. Save changes / Cancel appear in the panel head; Enter saves, Esc cancels.</div>
+      <div class="rule"><b>Long lists</b>Show at most 5 child rows, then "Showing 5 of 24" with a link to the full record. Never a pager inside a row.</div>
+      <div class="rule"><b>Sideways scroll</b>The panel stays in view while the parent scrolls sideways; a child table wider than the panel scrolls on its own.</div>
+      <div class="rule"><b>Selection and keyboard</b>Checkboxes at one level only, never both. The open button is a real button with aria-expanded; the child table has its own label.</div>
+    </div>
+  </section>
+
+  <!-- ============ ENTRY PAGES ============ -->
+  <section class="sec" id="entry">
+    <h2>Entry pages · counting stock</h2>
+    <p>Parts for pages where people type values into many rows (Available stock, Closing stock): tabs, toggle chips, a filter list with counts, two-unit fields, the difference and check cells, an upload stepper, a drop zone, the sticky action bar, a confirm dialog, a toast and a date pop.</p>
+    <div class="entry-grid" id="entry-grid"></div>
+    <h3>Entry rows · new stock, difference and check</h3>
+    <div class="tbl-frame" id="t-entry">
+      <div class="tbl-scroll"><table class="tbl" aria-label="Entry row states">
+        <thead><tr><th class="th" style="width:200px">Row state</th><th class="th">Raw material</th><th class="th is-num">Current</th><th class="th">New stock</th><th class="th is-num">Difference</th><th class="th">Check</th><th class="th th-actions"><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody id="entry-body"></tbody>
+      </table></div>
+      <div class="actionbar"><div class="actionbar__info"><span><strong>4</strong> of 70 entered</span><span class="is-err">1 possible typo</span><span class="is-warn">1 big change</span></div><div class="actionbar__end"><button class="btn btn--ghost btn--sm">Clear all entries</button><button class="btn btn--outline btn--sm">Quick save</button><button class="btn btn--primary btn--sm">Review 4 entries<i data-lucide="arrow-right" class="icon"></i></button></div></div>
+    </div>
+    <div class="rules">
+      <div class="rule"><b>Unit inside the field</b>"KG" sits inside each box, never "/ KG" after it. Two-unit items get two boxes side by side, no "+".</div>
+      <div class="rule"><b>Difference is plain text</b>The sign shows the direction. Colour is kept for the size of the change, in the Check pill.</div>
+      <div class="rule"><b>Check thresholds (live)</b>Looks normal under 5% · Big change 5–20% · Possible typo over 20% · New entry when current stock is 0.</div>
+      <div class="rule"><b>Entered rows</b>A 2px blue edge marks rows with a value, so a long list shows where you've been.</div>
+    </div>
+  </section>
+
+  <!-- ============ CHROME ============ -->
+  <section class="sec" id="chrome">
+    <h2>Toolbar · total row · footer</h2>
+    <p>The toolbar turns dark when rows are selected and shows only bulk actions. The total row sticks to the bottom of the scroll area. The footer keeps the count, rows-per-page and pager together.</p>
+    <div class="grid2">
+      <div>
+        <p class="cap">Toolbar · default</p>
+        <div class="tbl-frame"><div class="tbl-toolbar"><span class="tbl-toolbar__title">Purchase bills</span><span class="tbl-toolbar__meta">248 bills</span><div class="tbl-toolbar__end"><button class="btn btn--outline btn--sm"><i data-lucide="columns-3" class="icon"></i>Columns</button><button class="btn btn--outline btn--sm"><i data-lucide="download" class="icon"></i>Export</button></div></div></div>
+      </div>
+      <div>
+        <p class="cap">Toolbar · bulk actions (rows selected)</p>
+        <div class="tbl-frame"><div class="tbl-toolbar is-bulk"><span class="tbl-toolbar__title">3 selected</span><span class="tbl-toolbar__meta">₹ 48,250.00 total</span><div class="tbl-toolbar__end"><button class="btn btn--invert btn--sm"><i data-lucide="download" class="icon"></i>Export</button><button class="btn btn--invert btn--sm"><i data-lucide="wallet" class="icon"></i>Record payment</button><button class="btn btn--invert btn--sm"><i data-lucide="x" class="icon"></i>Clear</button></div></div></div>
+      </div>
+    </div>
+    <h3>Total row + footer</h3>
+    <div class="tbl-frame">
+      <div class="tbl-scroll"><table class="tbl">
+        <thead><tr><th class="th">Vendor</th><th class="th is-num">Bills</th><th class="th is-num">Bill amount</th><th class="th is-num">Paid</th><th class="th is-num">Due</th></tr></thead>
+        <tbody>
+          <tr><td class="td"><div class="cell"><span class="cell__text">Fresh Farms Pvt. Ltd.</span></div></td><td class="td is-num">12</td><td class="td is-num"><span class="money"><span class="money__sym">₹</span>1,24,560<span class="money__dec">.00</span></span></td><td class="td is-num"><span class="money"><span class="money__sym">₹</span>1,00,000<span class="money__dec">.00</span></span></td><td class="td is-num"><span class="money"><span class="money__sym">₹</span>24,560<span class="money__dec">.00</span></span></td></tr>
+          <tr><td class="td"><div class="cell"><span class="cell__text">City Dairy Distributors</span></div></td><td class="td is-num">8</td><td class="td is-num"><span class="money"><span class="money__sym">₹</span>62,140<span class="money__dec">.50</span></span></td><td class="td is-num"><span class="money"><span class="money__sym">₹</span>62,140<span class="money__dec">.50</span></span></td><td class="td is-num"><span class="money"><span class="money__sym">₹</span>0<span class="money__dec">.00</span></span></td></tr>
+        </tbody>
+        <tfoot><tr><td class="td">Total · 2 vendors</td><td class="td is-num">20</td><td class="td is-num"><span class="money"><span class="money__sym">₹</span>1,86,700<span class="money__dec">.50</span></span></td><td class="td is-num"><span class="money"><span class="money__sym">₹</span>1,62,140<span class="money__dec">.50</span></span></td><td class="td is-num"><span class="money"><span class="money__sym">₹</span>24,560<span class="money__dec">.00</span></span></td></tr></tfoot>
+      </table></div>
+      <div class="tbl-footer">
+        <span>Showing 1–25 of 248</span>
+        <div class="tbl-footer__end">
+          <span class="rows-per-page">Rows per page <button class="ctl is-set" style="height:32px"><span class="ctl__value">25</span><i data-lucide="chevron-down" class="icon ctl__chev"></i></button></span>
+          <nav class="pager" aria-label="Pages"><button disabled aria-label="Previous"><i data-lucide="chevron-left" class="icon"></i></button><button aria-current="page">1</button><button>2</button><button>3</button><span class="pager__gap">…</span><button>10</button><button aria-label="Next"><i data-lucide="chevron-right" class="icon"></i></button></nav>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STATES ============ -->
+  <section class="sec" id="states">
+    <h2>Empty · no results · error · loading</h2>
+    <p>Each state says what happened and offers the one next step. No illustrations; one Lucide icon at 24px.</p>
+    <div class="grid2" id="states-grid"></div>
+  </section>
+
+  <!-- ============ LIVE ============ -->
+  <section class="sec" id="live">
+    <h2>Live table</h2>
+    <p>Try it: sort a column, tick rows (bulk bar appears), open a row, scroll sideways (the first two columns and the actions column stay put and cast a shadow), open the row menu.</p>
+    <div class="tbl-frame" id="t-live" data-live style="max-height:520px">
+      <div class="tbl-toolbar" data-default><span class="tbl-toolbar__title">Purchase bills</span><span class="tbl-toolbar__meta">8 bills</span><div class="tbl-toolbar__end"><button class="btn btn--outline btn--sm"><i data-lucide="columns-3" class="icon"></i>Columns</button></div></div>
+      <div class="tbl-toolbar is-bulk" data-bulk hidden><span class="tbl-toolbar__title"><span data-bulk-count>0</span> selected</span><div class="tbl-toolbar__end"><button class="btn btn--invert btn--sm"><i data-lucide="download" class="icon"></i>Export</button><button class="btn btn--invert btn--sm"><i data-lucide="wallet" class="icon"></i>Record payment</button><button class="btn btn--invert btn--sm" data-bulk-clear><i data-lucide="x" class="icon"></i>Clear</button></div></div>
+      <div class="tbl-scroll">
+        <table class="tbl" style="min-width:1700px">
+          <thead><tr>
+            <th class="th th-select is-sticky-l"><input type="checkbox" class="cb" aria-label="Select all" data-select-all></th>
+            <th class="th is-sticky-l is-sticky-l2 is-sticky-edge-l" aria-sort="none" style="min-width:280px"><button class="th-sort" data-key="vendor">Vendor<i data-lucide="arrow-up-down" class="icon"></i></button></th>
+            <th class="th" aria-sort="none"><button class="th-sort">Bill no.<i data-lucide="arrow-up-down" class="icon"></i></button></th>
+            <th class="th" aria-sort="none"><button class="th-sort">Bill date<i data-lucide="arrow-up-down" class="icon"></i></button></th>
+            <th class="th">Received from</th>
+            <th class="th is-num">Items</th>
+            <th class="th is-num" aria-sort="none"><button class="th-sort">Bill amount<i data-lucide="arrow-up-down" class="icon"></i></button></th>
+            <th class="th is-num">Paid</th>
+            <th class="th is-num" aria-sort="none"><button class="th-sort">Due<i data-lucide="arrow-up-down" class="icon"></i></button></th>
+            <th class="th">Payment</th>
+            <th class="th">Added by</th>
+            <th class="th th-actions is-sticky-r is-sticky-edge-r"></th>
+          </tr></thead>
+          <tbody id="live-body"></tbody>
+        </table>
+      </div>
+      <div class="tbl-footer"><span>Showing 1–8 of 8</span><div class="tbl-footer__end"><nav class="pager" aria-label="Pages"><button disabled aria-label="Previous"><i data-lucide="chevron-left" class="icon"></i></button><button aria-current="page">1</button><button disabled aria-label="Next"><i data-lucide="chevron-right" class="icon"></i></button></nav></div></div>
+    </div>
+    <div class="pop" id="row-menu" hidden role="menu">
+      <button class="pop__item" role="menuitem"><i data-lucide="eye" class="icon"></i>View bill</button>
+      <button class="pop__item" role="menuitem"><i data-lucide="pencil" class="icon"></i>Edit</button>
+      <button class="pop__item" role="menuitem"><i data-lucide="wallet" class="icon"></i>Record payment</button>
+      <button class="pop__item" role="menuitem"><i data-lucide="printer" class="icon"></i>Print</button>
+      <div class="pop__sep"></div>
+      <button class="pop__item is-danger" role="menuitem"><i data-lucide="ban" class="icon"></i>Cancel bill</button>
+    </div>
+  </section>
+
+  <!-- ============ TOKENS ============ -->
+  <section class="sec" id="tokens">
+    <h2>Tokens</h2>
+    <p>All values live in <code>lib/tokens.css</code>. Neutrals come from the Stock Summary top part; status colours are new.</p>
+    <div class="swatches" id="swatches"></div>
+    <h3>Sizes</h3>
+    <div class="specs-list">
+      <table><caption>Table</caption><tr><td>Header row</td><td>44px</td></tr><tr><td>Row · compact / default / comfortable</td><td>44 / 56 / 64</td></tr><tr><td>Cell padding (x · y)</td><td>16 · 8px min</td></tr><tr><td>Selection column</td><td>48px</td></tr><tr><td>Frame corner</td><td>8px</td></tr></table>
+      <table><caption>Type</caption><tr><td>Header · 13 / 20 semibold</td><td>Inter 600</td></tr><tr><td>Cell · 14 / 20 regular</td><td>Inter 400</td></tr><tr><td>Second line · 12 / 16</td><td>Inter 400</td></tr><tr><td>Group label · 10 / 16 caps</td><td>Inter 600</td></tr><tr><td>Numbers</td><td>tabular figures</td></tr></table>
+      <table><caption>Controls</caption><tr><td>Button / field</td><td>40px · 6px corner</td></tr><tr><td>In-cell button / field</td><td>32px · 4–6px</td></tr><tr><td>Checkbox</td><td>16px · 4px</td></tr><tr><td>Badge</td><td>26px pill · no dot</td></tr><tr><td>Icons</td><td>16 / 18px · 1.75</td></tr></table>
+    </div>
+  </section>
+</div>
+
+<script src="lib/table.js"></script>
+<script>
+/* ---------- helpers ---------- */
+const I = (n, c = "") => `<i data-lucide="${n}" class="icon ${c}"></i>`;
+const money = (r, p = "00", cls = "") => `<span class="money ${cls}"><span class="money__sym">₹</span>${r}<span class="money__dec">.${p}</span></span>`;
+const STATES = [["default", "Default"], ["hover", "Hover"], ["focus", "Focus"], ["selected", "Selected"], ["disabled", "Disabled"]];
+const stateCls = s => s === "default" ? "" : "is-" + s;
+
+/* ---------- header cell matrix ---------- */
+(function () {
+  const sortBtn = (label, icon) => `<button class="th-sort" tabindex="-1">${label}${I(icon)}</button>`;
+  const H = [
+    ["Text", "left aligned", s => s.match(/asc|desc/) ? null : `Vendor`, ""],
+    ["Text + second line", "unit or formula", s => s.match(/asc|desc/) ? null : `Opening<span class="th__sub">(A) · kg</span>`, ""],
+    ["Numeric", "right aligned", s => s.match(/asc|desc/) ? null : `Bill amount`, "is-num"],
+    ["Sortable text", "arrow after label", s => sortBtn("Bill date", s === "asc" ? "arrow-up" : s === "desc" ? "arrow-down" : "arrow-up-down"), ""],
+    ["Sortable numeric", "arrow on outer edge", s => sortBtn("Due", s === "asc" ? "arrow-up" : s === "desc" ? "arrow-down" : "arrow-up-down"), "is-num"],
+    ["Selection", "select all", s => s.match(/asc|desc/) ? null : `<input type="checkbox" class="cb" ${s === "hover" ? "" : ""} ${s === "disabled" ? "disabled" : ""} aria-label="Select all">`, "is-center"],
+    ["Actions", "empty, right", s => s.match(/asc|desc/) ? null : ``, ""],
+  ];
+  const cols = [["default", "Default"], ["hover", "Hover"], ["asc", "Sorted · asc"], ["desc", "Sorted · desc"], ["disabled", "Disabled"]];
+  let h = `<div class="tbl-scroll"><table class="tbl"><colgroup><col class="c-label">${cols.map(() => "<col>").join("")}</colgroup><thead><tr><th class="th col-state">Type</th>${cols.map(c => `<th class="th col-state">${c[1]}</th>`).join("")}</tr></thead><tbody>`;
+  H.forEach(([name, sub, fn, cls]) => {
+    h += `<tr><td class="lbl"><b>${name}</b><span>${sub}</span></td>`;
+    cols.forEach(([k]) => {
+      const inner = fn(k);
+      if (inner === null) { h += `<td class="td"><span class="na">n/a</span></td>`; return; }
+      const st = k === "hover" ? "is-hover" : k === "disabled" ? "is-disabled" : (k === "asc" || k === "desc") ? "is-sorted" : "";
+      h += `<td class="td" style="padding:0"><table class="tbl"><tr><th class="th ${cls} ${st}" style="position:static">${inner}</th></tr></table></td>`;
+    });
+    h += `</tr>`;
+  });
+  h += `<tr class="group-row"><td class="lbl"><b>Group header</b><span>over 2+ columns · <a class="cell__link" href="#groups">Grouped headers</a></span></td><td class="td fill" colspan="5" style="padding:0"><table class="tbl"><tr><th class="th-group" style="position:static;width:40%">Available stock</th><th class="th-group" style="position:static">Stock movements</th></tr></table></td></tr>`;
+  h += `</tbody></table></div>`;
+  document.getElementById("m-head").innerHTML = h;
+})();
+
+/* ---------- body cell matrix ---------- */
+(function () {
+  const C = [
+    ["g", "Text"],
+    ["Plain", "truncates with …", () => `<div class="cell"><span class="cell__text">Fresh Farms Pvt. Ltd.</span></div>`],
+    ["Leading icon", "type / source", () => `<div class="cell">${I("truck")}<span class="cell__text">Vendor</span></div>`],
+    ["Trailing icon", "says something about the value", () => `<div class="cell"><span class="cell__text">INV-20431</span>${I("paperclip", "icon--trailing")}</div>`],
+    ["End icon", "pinned right · navigation", () => `<div class="cell"><span class="cell__text">8 items</span><span class="cell__end">${I("chevron-right")}</span></div>`],
+    ["Avatar", "people, vendors", () => `<div class="cell"><span class="cell__avatar">FF</span><span class="cell__text">Fresh Farms</span></div>`],
+    ["Two lines", "title + detail", () => `<div class="cell"><div class="cell__stack"><span class="cell__text">Fresh Farms Pvt. Ltd.</span><span class="cell__sub">GSTIN 24AAAAA0001A1Z5</span></div></div>`],
+    ["Avatar + two lines", "", () => `<div class="cell"><span class="cell__avatar">RS</span><div class="cell__stack"><span class="cell__text">Ravi Shah</span><span class="cell__sub">Store manager</span></div></div>`],
+    ["Link", "opens a record", () => `<div class="cell"><a class="cell__link" href="#" tabindex="-1">PB-2026-0142</a></div>`],
+    ["g", "Numbers · right aligned"],
+    ["Number", "tabular figures", () => `<div class="cell cell--num">1,250</div>`, "is-num"],
+    ["Number + unit", "unit quieter", () => `<div class="cell cell--num">12.500 <span class="cell__unit">kg</span></div>`, "is-num"],
+    ["Leading icon", "direction / status", () => `<div class="cell cell--num">${I("arrow-down-right", "icon--err")}<span class="num is-neg">−4.250 kg</span></div>`, "is-num"],
+    ["Two lines", "value + rate", () => `<div class="cell cell--num"><div class="cell__stack"><span class="cell__text">${money("1,240", "00")}</span><span class="cell__sub">₹ 42.50 / kg</span></div></div>`, "is-num"],
+    ["Amount", "paise quieter", () => `<div class="cell cell--num">${money("1,24,560", "00")}</div>`, "is-num"],
+    ["Signed amount", "negative in red", () => `<div class="cell cell--num"><span class="money is-neg">−<span class="money__sym">₹</span>2,400<span class="money__dec">.00</span></span></div>`, "is-num"],
+    ["g", "Other"],
+    ["Date", "date + time", () => `<div class="cell"><div class="cell__stack"><span class="cell__text">02 Dec 2026</span><span class="cell__sub">10:24 AM</span></div></div>`],
+    ["Status", "badge", () => `<div class="cell"><span class="badge badge--warn">Partly paid</span></div>`],
+    ["Checkbox", "row selection", (s) => `<div class="cell cell--center"><input type="checkbox" class="cb" tabindex="-1" ${s === "selected" ? "checked" : ""} ${s === "disabled" ? "disabled" : ""} aria-label="Select row"></div>`, "td-select"],
+    ["Icon only", "centred", () => `<div class="cell cell--center">${I("paperclip")}</div>`],
+    ["Actions · icons", "max 3, then a menu", (s) => `<div class="cell cell--center"><span class="row-actions"><button class="icon-btn ${s === "disabled" ? "is-disabled" : ""}" tabindex="-1" aria-label="View">${I("eye")}</button><button class="icon-btn ${s === "hover" ? "is-hover" : ""} ${s === "disabled" ? "is-disabled" : ""}" tabindex="-1" aria-label="Edit">${I("pencil")}</button><button class="icon-btn icon-btn--danger ${s === "disabled" ? "is-disabled" : ""}" tabindex="-1" aria-label="Delete">${I("trash-2")}</button></span></div>`],
+    ["Actions · menu", "kebab", (s) => `<div class="cell cell--center"><button class="icon-btn ${s === "hover" ? "is-hover" : ""} ${s === "disabled" ? "is-disabled" : ""}" tabindex="-1" aria-label="More">${I("more-vertical")}</button></div>`],
+    ["Button group", "approve / reject", (s) => `<div class="cell"><button class="btn btn--outline btn--sm" ${s === "disabled" ? "disabled" : ""} tabindex="-1">Reject</button><button class="btn btn--primary btn--sm" ${s === "disabled" ? "disabled" : ""} tabindex="-1">Approve</button></div>`],
+    ["Switch", "on / off", (s) => `<div class="cell"><label class="switch"><input type="checkbox" ${s !== "default" && s !== "disabled" ? "checked" : "checked"} ${s === "disabled" ? "disabled" : ""} tabindex="-1" aria-label="Active"><span></span></label><span class="cell__text">Active</span></div>`],
+    ["Empty value", "never blank", () => `<div class="cell"><span class="cell__empty">—</span></div>`],
+  ];
+  let h = `<div class="tbl-scroll"><table class="tbl"><colgroup><col class="c-label">${STATES.map(() => "<col>").join("")}</colgroup><thead><tr><th class="th col-state">Content type</th>${STATES.map(s => `<th class="th col-state">${s[1]}</th>`).join("")}</tr></thead><tbody>`;
+  C.forEach(row => {
+    if (row[0] === "g") { h += `<tr class="group-row"><td class="lbl">${row[1]}</td><td class="fill" colspan="5"></td></tr>`; return; }
+    const [name, sub, fn, cls = ""] = row;
+    h += `<tr><td class="lbl"><b>${name}</b><span>${sub}</span></td>`;
+    STATES.forEach(([s]) => { h += `<td class="td ${cls} ${stateCls(s)}">${fn(s)}</td>`; });
+    h += `</tr>`;
+  });
+  h += `</tbody></table></div>`;
+  document.getElementById("m-body").innerHTML = h;
+})();
+
+/* ---------- input cell matrix ---------- */
+(function () {
+  const IS = [["default", "Empty"], ["hover", "Hover"], ["focus", "Focus"], ["filled", "Filled"], ["error", "Error"], ["disabled", "Disabled"], ["readonly", "Read only"]];
+  const R = [
+    ["Text", "notes, batch no.", (s) => `<div class="cell-field ${s === "default" ? "" : "is-" + s}"><input placeholder="Add note" ${s === "default" || s === "hover" || s === "focus" ? "" : 'value="Damaged pack"'} ${s === "disabled" ? "disabled" : ""} ${s === "readonly" ? "readonly" : ""} tabindex="-1"></div>${s === "error" ? '<span class="cell-hint">Max 40 characters</span>' : ""}`],
+    ["Number + unit", "quantities", (s) => `<div class="cell-field is-num ${s === "default" ? "" : "is-" + s}">${s === "error" ? I("circle-alert") : ""}<input placeholder="0.000" ${s === "default" || s === "hover" || s === "focus" ? "" : s === "error" ? 'value="-2.000"' : 'value="12.500"'} ${s === "disabled" ? "disabled" : ""} ${s === "readonly" ? "readonly" : ""} tabindex="-1"><span class="cell-field__unit">kg</span></div>${s === "error" ? '<span class="cell-hint">Can’t be below 0</span>' : ""}`, "is-num"],
+    ["Amount", "price per unit", (s) => `<div class="cell-field is-num ${s === "default" ? "" : "is-" + s}"><span class="cell-field__unit">₹</span><input placeholder="0.00" ${s === "default" || s === "hover" || s === "focus" ? "" : 'value="42.50"'} ${s === "disabled" ? "disabled" : ""} ${s === "readonly" ? "readonly" : ""} tabindex="-1"></div>${s === "error" ? '<span class="cell-hint">Higher than last price by 40%</span>' : ""}`, "is-num"],
+    ["Select", "unit, tax", (s) => `<div class="cell-field ${s === "default" ? "" : "is-" + s}"><select ${s === "disabled" ? "disabled" : ""} tabindex="-1">${s === "default" || s === "hover" || s === "focus" ? "<option>Select unit</option>" : "<option>Kilogram</option>"}</select>${s === "readonly" ? "" : I("chevron-down")}</div>${s === "error" ? '<span class="cell-hint">Pick a unit</span>' : ""}`],
+    ["Search / pick", "raw material", (s) => `<div class="cell-field ${s === "default" ? "" : "is-" + s}">${s === "readonly" ? "" : I("search")}<input placeholder="Search material" ${s === "default" || s === "hover" || s === "focus" ? "" : 'value="Paneer"'} ${s === "disabled" ? "disabled" : ""} ${s === "readonly" ? "readonly" : ""} tabindex="-1"></div>${s === "error" ? '<span class="cell-hint">Not in raw materials</span>' : ""}`],
+  ];
+  let h = `<div class="tbl-scroll"><table class="tbl"><colgroup><col class="c-label">${IS.map(() => "<col>").join("")}</colgroup><thead><tr><th class="th col-state">Field</th>${IS.map(s => `<th class="th col-state">${s[1]}</th>`).join("")}</tr></thead><tbody>`;
+  R.forEach(([name, sub, fn, cls = ""]) => {
+    h += `<tr><td class="lbl"><b>${name}</b><span>${sub}</span></td>`;
+    IS.forEach(([s]) => { h += `<td class="td ${cls}" style="${s === "error" ? "height:auto;padding-top:8px;padding-bottom:8px" : ""}">${fn(s)}</td>`; });
+    h += `</tr>`;
+  });
+  h += `</tbody></table></div>`;
+  document.getElementById("m-input").innerHTML = h;
+})();
+
+/* ---------- icon placement cards ---------- */
+(function () {
+  const P = [
+    ["Leading", "Before the text. Tells you the type or source.", `<div class="cell">${I("chef-hat")}<span class="cell__text">Central kitchen</span></div>`, "", ["icon 16", "gap 8", "pad 16"]],
+    ["Trailing", "Right after the text. A fact about this value.", `<div class="cell"><span class="cell__text">INV-20431</span>${I("paperclip", "icon--trailing")}</div>`, "", ["gap 4", "icon 16"]],
+    ["End", "Pinned to the far edge. Means ‘go somewhere’.", `<div class="cell"><span class="cell__text">8 items</span><span class="cell__end">${I("chevron-right")}</span></div>`, "", ["auto", "pad 16"]],
+    ["Icon only", "No text. Centred in a narrow column.", `<div class="cell cell--center">${I("paperclip")}</div>`, "", ["centred", "col 48–64"]],
+    ["Numeric", "Icon before the number; digits stay flush right.", `<div class="cell cell--num">${I("arrow-up-right", "icon--ok")}<span class="num is-pos">+2.000 kg</span></div>`, "is-num", ["icon 16", "gap 8", "right"]],
+    ["Avatar", "People and vendors. Initials when there’s no photo.", `<div class="cell"><span class="cell__avatar">CD</span><span class="cell__text">City Dairy</span></div>`, "", ["28 / 24 compact", "gap 8"]],
+  ];
+  document.getElementById("place").innerHTML = P.map(([t, d, cell, cls, m]) =>
+    `<div class="place-card"><h4>${t}</h4><p>${d}</p><div class="demo"><div class="tbl-frame"><table class="tbl"><tr><td class="td ${cls}" style="border:0">${cell}</td></tr></table></div></div><div class="measure">${m.map(x => `<span>${x}</span>`).join("")}</div></div>`).join("");
+})();
+
+/* ---------- badges ---------- */
+(function () {
+  const B = [["ok", "Success", ["Paid", "Received", "Approved"]], ["warn", "Warning", ["Partly paid", "Pending approval", "Low stock"]], ["err", "Error", ["Overdue", "Rejected", "Short received"]], ["info", "Info", ["Draft", "In transit", "Scheduled"]], ["neu", "Neutral", ["Cancelled", "Closed", "Not started"]]];
+  let h = `<div class="tbl-scroll"><table class="tbl"><colgroup><col class="c-label"><col><col><col><col></colgroup><thead><tr><th class="th col-state">Tone</th><th class="th col-state">Pill</th><th class="th col-state">Examples</th><th class="th col-state">With icon</th><th class="th col-state">Disabled row</th></tr></thead><tbody>`;
+  B.forEach(([k, n, ex]) => {
+    h += `<tr><td class="lbl"><b>${n}</b><span>badge--${k}</span></td><td class="td"><span class="badge badge--${k}">${ex[0]}</span></td><td class="td"><div class="cell"><span class="badge badge--${k}">${ex[1]}</span><span class="badge badge--${k}">${ex[2]}</span></div></td><td class="td"><span class="badge badge--plain badge--${k}">${I(k === "ok" ? "check" : k === "warn" ? "clock-3" : k === "err" ? "triangle-alert" : k === "info" ? "info" : "lock")}${ex[0]}</span></td><td class="td is-disabled"><span class="badge badge--${k}">${ex[0]}</span></td></tr>`;
+  });
+  h += `</tbody></table></div>`;
+  document.getElementById("m-badge").innerHTML = h;
+})();
+
+/* ---------- rows ---------- */
+(function () {
+  const R = [
+    ["", "Default", "Fresh Farms Pvt. Ltd.", "PB-0142", money("24,560"), `<span class="badge badge--warn">Partly paid</span>`],
+    ["is-hover", "Hover", "City Dairy Distributors", "PB-0141", money("62,140", "50"), `<span class="badge badge--ok">Paid</span>`],
+    ["is-selected", "Selected", "Shree Ganesh Traders", "PB-0140", money("8,900"), `<span class="badge badge--err">Overdue</span>`, true],
+    ["is-disabled", "Disabled · cancelled bill", "Corner Cash & Carry", "PB-0139", money("15,320"), `<span class="badge badge--neu">Cancelled</span>`],
+    ["is-muted", "Muted · nothing to act on", "Patel Vegetables", "PB-0138", money("0"), `<span class="badge badge--neu">No items</span>`],
+    ["is-expanded", "Expanded", "Daily Goods Co.", "PB-0137", money("41,200"), `<span class="badge badge--ok">Paid</span>`],
+  ];
+  let h = "";
+  R.forEach(([cls, label, v, b, amt, st, sel], i) => {
+    h += `<tr class="${cls}" data-i="${i}"><td class="td td-select"><input type="checkbox" class="cb" ${sel ? "checked" : ""} ${cls === "is-disabled" ? "disabled" : ""} data-select-row aria-label="Select row"></td><td class="td"><div class="cell">${cls === "is-expanded" ? `<button class="expand-btn" aria-expanded="true" aria-label="Show items">${I("chevron-right")}</button>` : ""}<span class="cell__text" style="font-weight:500">${label}</span></div></td><td class="td"><div class="cell"><span class="cell__avatar">${v.split(" ").map(w => w[0]).slice(0, 2).join("")}</span><span class="cell__text">${v}</span></div></td><td class="td"><a class="cell__link" href="#">${b}</a></td><td class="td is-num">${amt}</td><td class="td">${st}</td><td class="td td-actions"><button class="icon-btn" aria-label="More">${I("more-vertical")}</button></td></tr>`;
+    if (cls === "is-expanded") h += `<tr class="tr-detail"><td class="td" colspan="7"><div class="detail-inner"><span><b>8 items</b> · Toned milk 40 L, Paneer 12 kg, Butter 6 kg…</span><span>Received 02 Dec, 10:24 AM by Ravi Shah</span><a class="cell__link" href="#">Open bill</a></div></td></tr>`;
+  });
+  h += `<tr><td class="td td-select"><span class="skel" style="width:16px;height:16px;margin:auto"></span></td><td class="td"><span class="cell__text" style="font-weight:500">Loading</span></td><td class="td"><span class="skel" style="width:70%"></span></td><td class="td"><span class="skel" style="width:60px"></span></td><td class="td"><span class="skel" style="width:80px;margin-left:auto"></span></td><td class="td"><span class="skel" style="width:64px;height:20px;border-radius:999px"></span></td><td class="td"></td></tr>`;
+  document.getElementById("rows-body").innerHTML = h;
+})();
+
+/* ---------- nested table (child table inside a row) ---------- */
+(function () {
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const fmt = n => { const [r, p] = (Math.round(n * 100) / 100).toFixed(2).split("."); return money(Number(r).toLocaleString("en-IN"), p); };
+  const qty = (q, u) => u === "pcs" ? Number(q).toLocaleString("en-IN") : Number(q).toFixed(3);
+  const ini = v => v.split(" ").filter(w => /[A-Za-z]/.test(w[0])).map(w => w[0]).slice(0, 2).join("");
+  const UNITS = ["kg", "g", "L", "ml", "pcs"];
+  const B = [
+    { vendor: "Fresh Farms Pvt. Ltd.", bill: "INV-20431", date: "27 Nov 2026", st: ["ok", "Approved"], open: true, editing: 0, items: [
+      { name: "Paneer", code: "RM-0112", qty: 12, unit: "kg", rate: 320, exp: "04 Dec 2026" },
+      { name: "Toned milk", code: "RM-0087", qty: 40, unit: "L", rate: 54, exp: "29 Nov 2026" },
+      { name: "Butter", code: "RM-0131", qty: 6, unit: "kg", rate: 480, exp: "15 Jan 2027" },
+      { name: "Fresh cream", code: "RM-0140", qty: 5, unit: "L", rate: 210, exp: "06 Dec 2026" }] },
+    { vendor: "City Dairy Distributors", bill: "CD/2026/889", date: "24 Nov 2026", st: ["info", "Sent & Email"], items: [
+      { name: "Cheese slices", code: "RM-0155", qty: 4, unit: "kg", rate: 560, exp: "20 Dec 2026" },
+      { name: "Curd", code: "RM-0093", qty: 20, unit: "kg", rate: 62, exp: "28 Nov 2026" },
+      { name: "Ghee", code: "RM-0120", qty: 5, unit: "L", rate: 610, exp: "30 Mar 2027" }] },
+    { vendor: "Bharat Packaging", bill: "BPC/889", date: "23 Nov 2026", st: ["warn", "Pending for approval"], items: [
+      { name: "Paper bag · medium", code: "PK-0011", qty: 500, unit: "pcs", rate: 2.5, exp: "" },
+      { name: "Container · 500 ml", code: "PK-0024", qty: 300, unit: "pcs", rate: 6, exp: "" }] },
+    { vendor: "Gujarat Ice Factory", bill: "GIF-112", date: "21 Nov 2026", st: ["ok", "Approved"], items: [
+      { name: "Ice cubes", code: "RM-0201", qty: 60, unit: "kg", rate: 8, exp: "" }] },
+  ];
+  B.forEach(b => { if (b.editing === undefined) b.editing = null; });
+  const total = b => b.items.reduce((s, it) => s + it.qty * it.rate, 0);
+
+  const readRow = (b, i, it, r) => {
+    const busy = b.editing !== null;
+    return `<tr>
+      <td class="td"><div class="cell__stack"><span class="cell__text">${esc(it.name)}</span>${it.code ? `<span class="cell__sub">${esc(it.code)}</span>` : ""}</div></td>
+      <td class="td is-num">${qty(it.qty, it.unit)}</td>
+      <td class="td">${it.unit}</td>
+      <td class="td is-num">${fmt(it.rate)}</td>
+      <td class="td">${it.exp ? it.exp : '<span class="cell__empty">—</span>'}</td>
+      <td class="td is-num">${fmt(it.qty * it.rate)}</td>
+      <td class="td td-actions"><div class="row-actions"><button class="icon-btn" data-nest-edit="${i}:${r}" aria-label="Edit ${esc(it.name)}" ${busy ? "disabled" : ""}>${I("pencil")}</button><button class="icon-btn icon-btn--danger" aria-label="Remove ${esc(it.name)}" ${busy ? "disabled" : ""}>${I("trash-2")}</button></div></td>
+    </tr>`;
+  };
+  const editRow = (b, i, it) => `<tr class="is-editing">
+      <td class="td">${it.isNew
+        ? `<div class="cell-field" data-wrap="name">${I("search")}<input data-f="name" placeholder="Search raw material" aria-label="Item"></div>`
+        : `<div class="cell__stack"><span class="cell__text">${esc(it.name)}</span>${it.code ? `<span class="cell__sub">${esc(it.code)}</span>` : ""}</div>`}</td>
+      <td class="td is-num"><div class="cell-field is-num" data-wrap="qty"><input data-f="qty" inputmode="decimal" value="${it.isNew ? "" : qty(it.qty, it.unit).replace(/,/g, "")}" placeholder="0.000" aria-label="Quantity"></div></td>
+      <td class="td"><div class="cell-field"><select data-f="unit" aria-label="Unit">${UNITS.map(u => `<option ${u === it.unit ? "selected" : ""}>${u}</option>`).join("")}</select>${I("chevron-down")}</div></td>
+      <td class="td is-num"><div class="cell-field is-num" data-wrap="rate"><span class="cell-field__unit">₹</span><input data-f="rate" inputmode="decimal" value="${it.isNew ? "" : it.rate.toFixed(2)}" placeholder="0.00" aria-label="Rate"></div></td>
+      <td class="td"><div class="cell-field is-date"><input data-f="exp" value="${it.exp}" placeholder="DD Mon YYYY" aria-label="Expiry date">${I("calendar")}</div></td>
+      <td class="td is-num" data-amt>${fmt(it.qty * it.rate)}</td>
+      <td class="td td-actions"><div class="row-actions"><button class="icon-btn" disabled aria-label="Edit">${I("pencil")}</button><button class="icon-btn icon-btn--danger" disabled aria-label="Remove">${I("trash-2")}</button></div></td>
+    </tr>`;
+
+  const panel = i => {
+    const b = B[i], ed = b.editing;
+    const n = b.items.filter(it => !it.isNew).length;
+    return `<div class="nest">
+      <div class="nest__head">
+        <span class="nest__title">${n} ${n === 1 ? "item" : "items"} in ${esc(b.bill)}</span>
+        ${ed !== null ? `<span class="nest__meta">· ${b.items[ed].isNew ? "adding 1 item" : "editing 1 item"}</span>` : ""}
+        <div class="nest__end">${ed !== null
+          ? `<button class="btn btn--ghost btn--sm" data-nest-cancel="${i}">Cancel</button><button class="btn btn--primary btn--sm" data-nest-save="${i}">${I("check")}Save changes</button>`
+          : `<button class="btn btn--outline btn--sm" data-nest-add="${i}">${I("plus")}Add item</button>`}</div>
+      </div>
+      <div class="tbl-frame tbl-nested">
+        <div class="tbl-scroll"><table class="tbl" style="table-layout:fixed;min-width:860px" aria-label="Items in ${esc(b.bill)}">
+          <thead><tr><th class="th">Item</th><th class="th is-num" style="width:140px">Qty</th><th class="th" style="width:130px">Unit</th><th class="th is-num" style="width:150px">Rate</th><th class="th" style="width:180px">Expiry date</th><th class="th is-num" style="width:140px">Amount</th><th class="th th-actions" style="width:96px"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody>${b.items.map((it, r) => r === ed ? editRow(b, i, it) : readRow(b, i, it, r)).join("")}</tbody>
+        </table></div>
+      </div>
+    </div>`;
+  };
+
+  const parentRow = (b, i) => `<tr class="has-nest ${b.open ? "is-expanded" : ""}" data-i="${i}">
+      <td class="td" data-v="${esc(b.vendor)}"><div class="cell"><button class="expand-btn" aria-expanded="${!!b.open}" aria-controls="nest-${i}" aria-label="Show items in ${esc(b.bill)}">${I("chevron-right")}</button><span class="cell__avatar">${ini(b.vendor)}</span><span class="cell__text cell__title">${esc(b.vendor)}</span></div></td>
+      <td class="td"><a class="cell__link" href="#">${esc(b.bill)}</a></td>
+      <td class="td" data-v="${i}">${b.date}</td>
+      <td class="td is-num" data-count="${i}">${b.items.filter(it => !it.isNew).length}</td>
+      <td class="td is-num" data-total="${i}" data-v="${total(b)}">${fmt(total(b))}</td>
+      <td class="td"><span class="badge badge--${b.st[0]}">${b.st[1]}</span></td>
+      <td class="td td-actions"><div class="row-actions"><button class="icon-btn" aria-label="Edit bill ${esc(b.bill)}">${I("pencil")}</button><button class="icon-btn" aria-label="More actions">${I("more-vertical")}</button></div></td>
+    </tr>
+    <tr class="tr-detail tr-nest" id="nest-${i}" ${b.open ? "" : "hidden"}><td class="td" colspan="7">${panel(i)}</td></tr>`;
+
+  const body = document.getElementById("nest-body");
+  body.innerHTML = B.map(parentRow).join("");
+
+  const refresh = (i, focus) => {
+    const td = document.querySelector(`#nest-${i} > td`);
+    td.innerHTML = panel(i);
+    TBL.icons(td);
+    const b = B[i], t = body.querySelector(`[data-total="${i}"]`), c = body.querySelector(`[data-count="${i}"]`);
+    t.innerHTML = fmt(total(b)); t.dataset.v = total(b);
+    c.textContent = b.items.filter(it => !it.isNew).length;
+    if (focus) { const f = td.querySelector(focus); if (f) { f.focus(); f.select && f.select(); } }
+  };
+  const num = v => { const n = parseFloat(String(v).replace(/,/g, "")); return isNaN(n) ? null : n; };
+  const setErr = (row, key, msg) => {
+    const w = row.querySelector(`[data-wrap="${key}"]`); if (!w) return;
+    w.classList.toggle("is-error", !!msg);
+    const old = w.parentElement.querySelector(".cell-hint"); if (old) old.remove();
+    if (msg) w.insertAdjacentHTML("afterend", `<span class="cell-hint">${msg}</span>`);
+  };
+  const cancel = i => { const b = B[i]; if (b.editing !== null && b.items[b.editing].isNew) b.items.splice(b.editing, 1); b.editing = null; refresh(i); };
+  const save = i => {
+    const b = B[i], it = b.items[b.editing], row = document.querySelector(`#nest-${i} tr.is-editing`);
+    const v = k => row.querySelector(`[data-f="${k}"]`).value.trim();
+    const q = num(v("qty")), r = num(v("rate")), nm = it.isNew ? v("name") : it.name;
+    setErr(row, "name", it.isNew && !nm ? "Pick an item" : "");
+    setErr(row, "qty", q === null || q <= 0 ? "Enter a quantity above 0" : "");
+    setErr(row, "rate", r === null || r < 0 ? "Enter a rate" : "");
+    if ((it.isNew && !nm) || q === null || q <= 0 || r === null || r < 0) { row.querySelector(".is-error input")?.focus(); return; }
+    Object.assign(it, { name: nm, qty: q, rate: r, unit: v("unit"), exp: v("exp") });
+    if (it.isNew) { it.code = ""; delete it.isNew; }
+    b.editing = null; refresh(i);
+  };
+
+  const frame = document.getElementById("t-nest");
+  frame.addEventListener("click", e => {
+    const ed = e.target.closest("[data-nest-edit]"), sv = e.target.closest("[data-nest-save]"), cn = e.target.closest("[data-nest-cancel]"), ad = e.target.closest("[data-nest-add]");
+    if (ed) { const [i, r] = ed.dataset.nestEdit.split(":").map(Number); B[i].editing = r; refresh(i, 'tr.is-editing [data-f="qty"]'); }
+    else if (sv) save(+sv.dataset.nestSave);
+    else if (cn) cancel(+cn.dataset.nestCancel);
+    else if (ad) { const i = +ad.dataset.nestAdd; B[i].items.push({ name: "", code: "", qty: 0, unit: "kg", rate: 0, exp: "", isNew: true }); B[i].editing = B[i].items.length - 1; refresh(i, 'tr.is-editing [data-f="name"]'); }
+  });
+  frame.addEventListener("input", e => {
+    const row = e.target.closest("tr.is-editing"); if (!row) return;
+    const q = num(row.querySelector('[data-f="qty"]').value), r = num(row.querySelector('[data-f="rate"]').value);
+    row.querySelector("[data-amt]").innerHTML = q !== null && r !== null ? fmt(q * r) : '<span class="cell__empty">—</span>';
+    if (e.target.dataset.f) setErr(row, e.target.dataset.f, "");
+  });
+  frame.addEventListener("keydown", e => {
+    const row = e.target.closest("tr.is-editing"); if (!row) return;
+    const i = +row.closest(".tr-nest").id.split("-")[1];
+    if (e.key === "Enter") { e.preventDefault(); save(i); }
+    if (e.key === "Escape") { e.preventDefault(); cancel(i); frame.querySelector(`#nest-${i} [data-nest-add]`)?.focus(); }
+  });
+
+  /* static panel states: loading · empty · long list (each inside a one-row parent) */
+  const mini = (vendor, bill, amt, inner) => `<div class="tbl-frame"><div class="tbl-scroll"><table class="tbl" style="table-layout:fixed">
+      <thead><tr><th class="th">Vendor</th><th class="th" style="width:118px">Bill no.</th><th class="th is-num" style="width:124px">Amount</th></tr></thead>
+      <tbody><tr class="has-nest is-expanded"><td class="td"><div class="cell"><button class="expand-btn" aria-expanded="true" aria-label="Hide items">${I("chevron-right")}</button><span class="cell__avatar">${ini(vendor)}</span><span class="cell__text cell__title">${vendor}</span></div></td><td class="td"><a class="cell__link" href="#">${bill}</a></td><td class="td is-num">${amt}</td></tr>
+      <tr class="tr-detail tr-nest"><td class="td" colspan="3">${inner}</td></tr></tbody></table></div></div>`;
+  const childHead = (cols) => `<thead><tr>${cols.map(([l, n]) => `<th class="th ${n ? "is-num" : ""}">${l}</th>`).join("")}</tr></thead>`;
+  const COLS = [["Item"], ["Qty", 1], ["Amount", 1]];
+  const loading = `<div class="nest"><div class="nest__head"><span class="nest__meta">Loading items…</span></div><div class="tbl-frame tbl-nested"><div class="tbl-scroll"><table class="tbl" aria-busy="true">${childHead(COLS)}<tbody>${[70, 55, 62].map(w => `<tr><td class="td"><span class="skel" style="width:${w}%"></span></td><td class="td"><span class="skel" style="width:48px;margin-left:auto"></span></td><td class="td"><span class="skel" style="width:72px;margin-left:auto"></span></td></tr>`).join("")}</tbody></table></div></div></div>`;
+  const empty = `<div class="nest"><div class="nest__head"><span class="nest__title">0 items in SGT-552</span></div><div class="tbl-frame tbl-nested"><div class="tbl-state">${I("package-open")}<div class="tbl-state__title">No items on this bill yet</div><div class="tbl-state__text">Add what you received so it counts towards stock.</div><button class="btn btn--outline btn--sm">${I("plus")}Add item</button></div></div></div>`;
+  const L = [["Basmati rice", "25.000 kg", "2,875"], ["Sunflower oil", "15.000 L", "2,130"], ["Toor dal", "10.000 kg", "1,450"], ["Sugar", "20.000 kg", "880"], ["Salt", "10.000 kg", "220"]];
+  const long = `<div class="nest"><div class="nest__head"><span class="nest__title">24 items in CCC-77120</span></div><div class="tbl-frame tbl-nested"><div class="tbl-scroll"><table class="tbl">${childHead(COLS)}<tbody>${L.map(([n, q, a]) => `<tr><td class="td"><span class="cell__text">${n}</span></td><td class="td is-num">${q}</td><td class="td is-num">${money(a)}</td></tr>`).join("")}</tbody></table></div><div class="tbl-footer"><span>Showing 5 of 24 items</span><div class="tbl-footer__end"><a class="cell__link" href="#">Open bill to see all</a></div></div></div></div>`;
+  document.getElementById("nest-states").innerHTML = [
+    ["Loading", mini("Shree Ganesh Traders", "SGT-560", money("8,900"), loading)],
+    ["Empty", mini("Shree Ganesh Traders", "SGT-552", '<span class="cell__empty">—</span>', empty)],
+    ["More rows than shown", mini("Corner Cash & Carry", "CCC-77120", money("15,320"), long)],
+  ].map(([c, h]) => `<div><p class="cap">${c}</p>${h}</div>`).join("");
+})();
+
+/* ---------- entry-page parts ---------- */
+(function () {
+  const box = (cap, html) => `<div><p class="cap">${cap}</p>${html}</div>`;
+  const cal = (() => {
+    const dows = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+    let h = `<div class="pop cal inline-pop"><div class="cal__head"><button class="icon-btn" aria-label="Previous month">${I("chevron-left")}</button>December 2026<button class="icon-btn" disabled aria-label="Next month">${I("chevron-right")}</button></div><div class="cal__grid">${dows.map(d => `<span class="cal__dow">${d}</span>`).join("")}`;
+    const lead = [29, 30]; lead.forEach(d => h += `<button class="cal__day is-out">${d}</button>`);
+    for (let d = 1; d <= 33; d++) { const day = d > 31 ? d - 31 : d; const out = d > 31; h += `<button class="cal__day ${out ? "is-out" : ""} ${d === 2 ? "is-today" : ""}" ${d >= 2 ? "disabled" : ""} ${d === 1 ? 'aria-pressed="true"' : ""}>${day}</button>`; }
+    return h + `</div><div class="cal__note">Closing stock is for past days only.</div></div>`;
+  })();
+  document.getElementById("entry-grid").innerHTML = [
+    box("Tabs", `<div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="true">Add available stock</button><button class="tab" role="tab" aria-selected="false">${I("file-spreadsheet")}Import via Excel</button></div>`),
+    box("Toggle chips · off / on / disabled", `<div class="demo-row"><button class="chip" aria-pressed="false">${I("star")}Favourites <span class="chip__count">10</span></button><button class="chip" aria-pressed="true">${I("circle-check")}Entered today <span class="chip__count">4</span></button><button class="chip" disabled>${I("circle-dashed")}Not entered</button></div>`),
+    box("Segmented switch", `<div class="seg" role="group" style="width:100%"><button aria-pressed="true">Categories</button><button aria-pressed="false">Departments</button></div>`),
+    box("Filter list · counts, current, nested, all entered", `<div class="flist" style="max-height:300px"><div class="flist__head"><label class="flist__search">${I("search")}<input placeholder="Find a category"></label></div><div class="flist__body">
+      <button class="flist__item"><span class="flist__name">All categories</span><span class="flist__count">70</span></button>
+      <button class="flist__item" aria-current="true"><span class="flist__name">dairy</span><span class="flist__count">3/8</span></button>
+      <button class="flist__item"><span class="flist__name">Bottled Products</span><span class="flist__count">4</span><span class="flist__twisty" aria-expanded="true" role="button" aria-label="Show subcategories">${I("chevron-right")}</span></button>
+      <div class="flist__sub"><button class="flist__item"><span class="flist__name">Water Bottle</span><span class="flist__count">2</span></button></div>
+      <button class="flist__item"><span class="flist__name">Oil &amp; Ghee</span><span class="flist__done" title="All entered"></span><span class="flist__count">5/5</span></button>
+    </div></div>`),
+    box("Stepper · upload", `<div class="demo-stack"><div class="stepper"><div class="step" aria-current="step"><span class="step__dot">1</span>Upload</div><span class="step__line"></span><div class="step"><span class="step__dot">2</span>Review pending errors</div><span class="step__line"></span><div class="step"><span class="step__dot">3</span>Check your summary</div></div><div class="stepper"><div class="step is-done"><span class="step__dot">${I("check")}</span>Upload</div><span class="step__line"></span><div class="step" aria-current="step"><span class="step__dot">2</span>Review pending errors</div><span class="step__line"></span><div class="step"><span class="step__dot">3</span>Check your summary</div></div></div>`),
+    box("Drop zone", `<div class="dropzone" tabindex="0">${I("upload")}<div class="dropzone__title">Drag &amp; drop your file here</div><div class="dropzone__hint">or click to browse · .xlsx, .xls, .csv · max 10MB</div></div>`),
+    box("Confirm dialog", `<div class="dialog inline-dialog" role="dialog" aria-label="Freeze closing stock"><div class="dialog__body"><span class="dialog__icon">${I("lock")}</span><div><h3 class="dialog__title">Freeze closing stock?</h3><p class="dialog__text">Are you sure you want to freeze the closing stock as of <b>1 Dec 2026</b>? Please make sure all pending transactions are entered before freezing.</p></div></div><div class="dialog__foot"><button class="btn btn--ghost btn--sm">Cancel</button><button class="btn btn--primary btn--sm">Freeze stock</button></div></div>`),
+    box("Date pop · past days only", cal),
+    box("Toast", `<div class="toast inline-toast">${I("circle-check")}Available stock saved for 2 Dec 2026 · 12 raw materials</div>`),
+  ].join("");
+
+  const field = (unit, val = "", st = "") => `<div class="cell-field is-num ${st}"><input value="${val}" placeholder="0" aria-label="New stock in ${unit}" ${st === "is-disabled" ? "disabled" : ""} tabindex="-1"><span class="cell-field__unit">${unit}</span></div>`;
+  const R = [
+    ["", "Empty", "Toned milk", "dairy", `40 <span class="cell__unit">L</span>`, `<div class="field-pair">${field("L")}</div>`, '<span class="cell__empty">—</span>', "", false],
+    ["is-entered", "Entered · looks normal", "Paneer", "dairy", `12 <span class="cell__unit">KG</span>`, `<div class="field-pair">${field("KG", "11.6")}</div>`, `<div class="cell__stack"><span class="cell__text">−0.400 <span class="cell__unit">KG</span></span><span class="cell__sub">−3%</span></div>`, `<span class="badge badge--ok">Looks normal</span>`, true],
+    ["is-entered", "Two units · big change", "Ghee", "Oil &amp; Ghee", `4 <span class="cell__unit">KG</span>, 500 <span class="cell__unit">GM</span>`, `<div class="field-pair">${field("KG", "5")}${field("GM", "200")}</div>`, `<div class="cell__stack"><span class="cell__text">+0.700 <span class="cell__unit">KG</span></span><span class="cell__sub">+16%</span></div>`, `<span class="badge badge--warn">Big change</span>`, false],
+    ["is-entered", "Possible typo", "Basmati rice", "Rice/pulses/flours", `25 <span class="cell__unit">KG</span>`, `<div class="field-pair">${field("KG", "250")}</div>`, `<div class="cell__stack"><span class="cell__text">+225.000 <span class="cell__unit">KG</span></span><span class="cell__sub">+900%</span></div>`, `<span class="badge badge--err">Possible typo</span>`, false],
+    ["is-entered", "New entry · current 0", "Fresh cream", "dairy", `0 <span class="cell__unit">L</span>`, `<div class="field-pair">${field("L", "5")}</div>`, `<div class="cell__stack"><span class="cell__text">+5.000 <span class="cell__unit">L</span></span><span class="cell__sub">was 0</span></div>`, `<span class="badge badge--neu">New entry</span>`, false],
+    ["", "Error", "Paper bag · medium", "PACKAGING MATERIAL", `500 <span class="cell__unit">pcs</span>`, `<div class="field-pair">${field("pcs", "12.5", "is-error")}</div><span class="cell-hint">Whole numbers only for this item</span>`, '<span class="cell__empty">—</span>', "", false],
+    ["is-disabled", "Frozen day · read only", "Onion", "Vegetables", `18 <span class="cell__unit">KG</span>`, `<div class="field-pair">${field("KG", "18", "is-disabled")}</div>`, '<span class="cell__empty">—</span>', "", false],
+  ];
+  document.getElementById("entry-body").innerHTML = R.map(([cls, label, name, cat, cur, inp, diff, chk, com]) => `<tr class="${cls}">
+    <td class="td"><span class="cell__text" style="font-weight:500">${label}</span></td>
+    <td class="td"><div class="cell">${name === "Paneer" ? I("star", "cell__mark") : ""}<div class="cell__stack"><span class="cell__text cell__title">${name}</span><span class="cell__sub">${cat}</span></div></div></td>
+    <td class="td is-num">${name === "Paper bag · medium" ? cur : cur}</td>
+    <td class="td" style="${cls === "" && label === "Error" ? "height:auto" : ""}">${inp}</td>
+    <td class="td is-num">${diff}</td>
+    <td class="td">${chk}</td>
+    <td class="td td-actions"><div class="row-actions"><button class="icon-btn ${com ? "has-dot" : ""}" aria-label="${com ? "Edit comment" : "Add comment"}" data-tip="${com ? "Edit comment" : "Add comment"}" ${cls === "is-disabled" ? "disabled" : ""}>${I("message-square-text")}</button><button class="icon-btn" aria-label="Clear row" data-tip="Clear" ${cls === "is-disabled" ? "disabled" : ""}>${I("eraser")}</button></div></td>
+  </tr>`).join("");
+})();
+
+/* ---------- states ---------- */
+(function () {
+  const S = [
+    ["Empty · first use", "file-plus-2", "No purchase bills yet", "Add your first bill, or scan a paper bill to fill it in for you.", `<button class="btn btn--primary btn--sm">${I("plus")}Create purchase bill</button>`],
+    ["No results", "search-x", "No bills match these filters", "Try a longer period or clear the vendor filter.", `<button class="btn btn--outline btn--sm">${I("x")}Clear filters</button>`],
+    ["Error", "cloud-off", "Couldn’t load bills", "Check your connection and try again. Your filters are kept.", `<button class="btn btn--outline btn--sm">${I("rotate-cw")}Try again</button>`],
+    ["Loading", null, null, null, null],
+  ];
+  document.getElementById("states-grid").innerHTML = S.map(([cap, ic, t, d, a]) => `<div><p class="cap">${cap}</p><div class="tbl-frame">${ic ? `<div class="tbl-state">${I(ic)}<div class="tbl-state__title">${t}</div><div class="tbl-state__text">${d}</div>${a}</div>` : `<table class="tbl">${[1,2,3,4].map(() => `<tr><td class="td"><span class="skel" style="width:60%"></span></td><td class="td"><span class="skel" style="width:40%"></span></td><td class="td"><span class="skel" style="width:70px;margin-left:auto"></span></td></tr>`).join("")}</table>`}</div></div>`).join("");
+})();
+
+/* ---------- live table ---------- */
+(function () {
+  const V = [
+    ["Fresh Farms Pvt. Ltd.", "24AAAAA0001A1Z5", "INV-20431", "02 Dec 2026", "10:24 AM", ["truck", "Vendor"], 8, 124560, 100000, "Partly paid", "warn", "Ravi Shah", true],
+    ["City Dairy Distributors", "24AAAAA0002A1Z5", "CD/2026/889", "01 Dec 2026", "06:10 PM", ["truck", "Vendor"], 5, 62140.5, 62140.5, "Paid", "ok", "Ravi Shah", false],
+    ["Central Kitchen · Delhi Darbar", "Own kitchen", "TC-0098", "01 Dec 2026", "11:45 AM", ["chef-hat", "Kitchen"], 14, 38900, 0, "Not billed", "neu", "Meera Joshi", false],
+    ["Shree Ganesh Traders", "24AAAAA0003A1Z5", "SGT-552", "29 Nov 2026", "04:30 PM", ["truck", "Vendor"], 3, 8900, 0, "Overdue", "err", "Ravi Shah", true],
+    ["Corner Cash & Carry", "24AAAAA0004A1Z5", "CCC-77120", "28 Nov 2026", "01:05 PM", ["truck", "Vendor"], 22, 15320, 15320, "Paid", "ok", "Meera Joshi", false],
+    ["Delhi Darbar (North)", "Own outlet", "TC-0091", "27 Nov 2026", "09:15 AM", ["store", "Outlet"], 6, 4200, 0, "Not billed", "neu", "Ravi Shah", false],
+    ["Daily Goods Co.", "24AAAAA0005A1Z5", "DGC-3341", "26 Nov 2026", "12:00 PM", ["truck", "Vendor"], 9, 41200, 41200, "Paid", "ok", "Ravi Shah", true],
+    ["Patel Vegetables", "24AAAAA0006A1Z5", "PV-1209", "25 Nov 2026", "07:40 AM", ["truck", "Vendor"], 11, 6480, 3000, "Partly paid", "warn", "Meera Joshi", false],
+  ];
+  const fmt = n => { const [r, p] = n.toFixed(2).split("."); return money(Number(r).toLocaleString("en-IN"), p); };
+  let h = "";
+  V.forEach(([v, g, b, d, t, src, items, amt, paid, st, tone, by, att], i) => {
+    const due = amt - paid;
+    h += `<tr data-i="${i}">
+      <td class="td td-select is-sticky-l"><input type="checkbox" class="cb" data-select-row aria-label="Select ${v}"></td>
+      <td class="td is-sticky-l is-sticky-l2 is-sticky-edge-l" data-v="${v}"><div class="cell"><button class="expand-btn" aria-expanded="false" aria-label="Show items">${I("chevron-right")}</button><span class="cell__avatar">${v.split(" ").map(w => w[0]).slice(0, 2).join("")}</span><div class="cell__stack"><span class="cell__text">${v}</span><span class="cell__sub">${g}</span></div></div></td>
+      <td class="td" data-v="${b}"><div class="cell"><a class="cell__link" href="#">${b}</a>${att ? I("paperclip", "icon--trailing") : ""}</div></td>
+      <td class="td" data-v="${i}"><div class="cell__stack"><span class="cell__text">${d}</span><span class="cell__sub">${t}</span></div></td>
+      <td class="td"><div class="cell">${I(src[0])}<span class="cell__text">${src[1]}</span></div></td>
+      <td class="td is-num">${items}</td>
+      <td class="td is-num" data-v="${amt}">${fmt(amt)}</td>
+      <td class="td is-num">${fmt(paid)}</td>
+      <td class="td is-num ${due > 0 ? "is-strong" : ""}" data-v="${due}">${due > 0 ? fmt(due) : '<span class="cell__empty">—</span>'}</td>
+      <td class="td"><span class="badge badge--${tone}">${st}</span></td>
+      <td class="td"><div class="cell"><span class="cell__avatar">${by.split(" ").map(w => w[0]).join("")}</span><span class="cell__text">${by}</span></div></td>
+      <td class="td td-actions is-sticky-r is-sticky-edge-r"><div class="row-actions"><button class="icon-btn" aria-label="View bill">${I("eye")}</button><button class="icon-btn" aria-label="More actions" data-pop="row-menu" aria-haspopup="menu" aria-expanded="false">${I("more-vertical")}</button></div></td>
+    </tr>
+    <tr class="tr-detail" hidden><td class="td" colspan="12"><div class="detail-inner"><span><b>${items} items</b> · Toned milk 40 L, Paneer 12 kg, Butter 6 kg…</span><span>Added by ${by}</span><a class="cell__link" href="#">Open bill</a></div></td></tr>`;
+  });
+  document.getElementById("live-body").innerHTML = h;
+})();
+
+/* ---------- swatches ---------- */
+(function () {
+  const S = [["--n-800", "Text"], ["--n-600", "Text 2 · labels"], ["--n-500", "Text 3 · placeholder"], ["--n-200", "Line"], ["--n-100", "Line soft · rows"], ["--n-50", "Header · sunken"], ["--n-900", "Primary action"], ["--accent", "Link · focus"], ["--accent-tint", "Selected row"], ["--brand", "Brand · active nav"], ["--ok-fg", "Success"], ["--warn-fg", "Warning"], ["--err-fg", "Error · negative"], ["--info-fg", "Info"], ["--err-bg", "Alert cell"], ["--neu-bg", "Neutral badge"], ["--n-400", "Set field border"], ["--n-25", "Quiet fill"]];
+  const cs = getComputedStyle(document.documentElement);
+  document.getElementById("swatches").innerHTML = S.map(([v, n]) => `<div class="sw"><i style="background:var(${v})"></i><div><b>${n}</b><span>${v} · ${cs.getPropertyValue(v).trim()}</span></div></div>`).join("");
+})();
+
+/* ---------- init ---------- */
+/* ---------- grouped headers demo (Stock summary) ---------- */
+(function () {
+  // [name, unit, opening (null = N/A), purchase, excess, consumed, wastage, normal loss, transfer, shortage, production, closing stock]
+  const R = [
+    ["Toned milk", "Litre", 40, 120, 0, 118.5, 2, 1.5, 0, 0, 0, 36.5],
+    ["Paneer", "Kg", 12, 30, 0, 28, 0.5, 0, 2, 0, 0, 11.5],
+    ["Butter", "Kg", null, 6, 0, 4.25, 0, 0, 0, 0, 0, 1.75],
+    ["Basmati rice", "Kg", 50, 100, 0, 96, 0, 1, 5, 0, 0, 47.2],
+    ["Tomato", "Kg", 18, 60, 0, 61, 4, 0, 0, 0.5, 0, 12.5],
+    ["Onion", "Kg", 25, 80, 1.5, 82, 2.5, 0, 0, 0, 0, 22.4],
+    ["Cooking oil", "Litre", 30, 45, 0, 44, 0, 0.5, 0, 0, 0, 30.5],
+    ["Gravy base", "Kg", 8, 0, 0, 6, 0, 0, 0, 0, 0, 2],
+    ["Sugar", "Kg", 20, 25, 0, 18, 0, 0, 0, 0, 4, 23],
+    ["Fresh cream", "Litre", null, 15, 0, 11, 1, 0, 0, 0, 0, 2.5],
+  ];
+  const q = n => n.toFixed(3);
+  const NA = `<span class="cell__empty">N/A</span>`;
+  const head = [["Raw material", "name"], ["Opening (A)"], ["Purchase (B)"], ["Excess (C)"], ["Total (A+B+C)"], ["Consumed (D)"], ["Wastage (E)"], ["Normal loss (F)"], ["Transfer (G)"], ["Shortage (H)"], ["Production (I)"], ["Total (D to I)"], ["Closing stock"], ["Closing summary"], ["Difference", "diff"]];
+  document.getElementById("groups-head").innerHTML = head.map(([l, k], i) => {
+    const cls = i === 0 ? "th is-sticky-l is-sticky-edge-l" : "th is-num";
+    return k ? `<th class="${cls}" aria-sort="none"${i === 0 ? ' style="min-width:220px"' : ""}><button class="th-sort" data-key="${k}">${l}${I("arrow-up-down")}</button></th>` : `<th class="${cls}">${l}</th>`;
+  }).join("");
+  document.getElementById("groups-body").innerHTML = R.map(([name, unit, op, pu, ex, co, wa, nl, tr, sh, pr, cl], i) => {
+    const tin = (op || 0) + pu + ex, tout = co + wa + nl + tr + sh + pr, sum = tin - tout, diff = op === null ? null : +(cl - sum).toFixed(3);
+    const n = v => `<td class="td is-num" data-v="${v}">${q(v)}</td>`;
+    const d = diff === null ? `<td class="td is-num" data-v="-1e9">${NA}</td>` : `<td class="td is-num" data-v="${diff}">${diff < 0 ? `<span class="num is-neg">${q(diff)}</span>` : q(diff)}</td>`;
+    return `<tr data-i="${i}"><td class="td is-sticky-l is-sticky-edge-l" data-v="${name}"><div class="cell__stack"><span class="cell__text cell__title">${name}</span><span class="cell__sub">${unit} · SAP ${10001 + i}</span></div></td>`
+      + (op === null ? `<td class="td is-num" data-v="-1e9">${NA}</td>` : n(op)) + n(pu) + n(ex) + n(tin)
+      + n(co) + n(wa) + n(nl) + n(tr) + n(sh) + n(pr) + n(tout)
+      + n(cl) + n(sum) + d + `</tr>`;
+  }).join("");
+})();
+
+TBL.init();
+TBL.density(document.getElementById("density"), () => document.querySelectorAll(".tbl-frame"));
+</script>
+</body>
+</html>

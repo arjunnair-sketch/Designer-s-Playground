@@ -5,7 +5,7 @@ import { CopyLinkButton } from "@/components/CopyLinkButton";
 import { DeviceViewer } from "@/components/DeviceViewer";
 import { Icon } from "@/components/Icon";
 import { TopBar } from "@/components/Shell";
-import { folderOf } from "@/lib/folders";
+import { trailOf } from "@/lib/folders";
 import { familyOf, prototypeBySlug, prototypes } from "@/lib/hub";
 
 export const dynamicParams = false;
@@ -24,7 +24,6 @@ export default async function PrototypePage({ params }: { params: Promise<{ slug
   const { slug } = await params;
   const p = prototypeBySlug(slug);
   if (!p) notFound();
-  const folder = folderOf(p);
   const family = familyOf(p);
   const original = family[0];
   const src = p.kind === "code" ? `/prototypes/${p.slug}/view` : p.url;
@@ -62,7 +61,7 @@ export default async function PrototypePage({ params }: { params: Promise<{ slug
 
   return (
     <div className="flex h-dvh flex-col">
-      <TopBar crumbs={[{ href: "/", label: "Playground" }, { href: folder.href, label: folder.name }, { label: p.title }]} />
+      <TopBar crumbs={[{ href: "/", label: "Playground" }, ...trailOf(p), { label: p.title }]} />
       <main className="mx-auto flex min-h-0 w-full max-w-[1600px] flex-1 flex-col items-center px-4 pb-4">
         {p.kind === "link" ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4">

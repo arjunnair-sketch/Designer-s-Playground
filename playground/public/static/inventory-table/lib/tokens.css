@@ -1,0 +1,98 @@
+/* =====================================================================
+   New component library (replaces Pantheon) — TOKENS
+   The only place raw values live. Components read these variables.
+   Sources: the user's Stock Summary top part (controls, labels, black
+   primary), KGK table feel (tinted header, calm rows, frozen columns),
+   Blade's cell model (content types × states × density).
+   ===================================================================== */
+:root {
+  /* ---------- Neutrals (cool slate, from the Stock Summary design) ---------- */
+  --n-0:   #ffffff;
+  --n-25:  #fafbfc;   /* side menu, quiet fills */
+  --n-50:  #f6f7f9;   /* header row, hover */
+  --n-75:  #f1f3f6;   /* pressed / stronger hover */
+  --n-100: #eceff3;   /* row dividers */
+  --n-200: #e3e7ed;   /* control borders, frame lines */
+  --n-300: #cdd3dc;   /* hover borders, disabled borders */
+  --n-400: #979797;   /* "set" control border (user's value) */
+  --n-500: #8a94a3;   /* placeholder, disabled text */
+  --n-600: #657181;   /* secondary text, labels */
+  --n-800: #1c2533;   /* primary text */
+  --n-900: #000000;   /* primary action */
+
+  /* ---------- Brand + accents ---------- */
+  --brand:        #c53240;  /* Petpooja red — logo, active nav */
+  --brand-tint:   #fff1f2;
+  --accent:       #1361ce;  /* links, focus, AI */
+  --accent-tint:  #eef4fc;  /* selected rows */
+  --accent-tint-2:#e1ebfa;  /* selected + hover */
+
+  /* ---------- Status (text / fill / border) ---------- */
+  --ok-fg:   #067647; --ok-bg:   #ecfdf3; --ok-bd:   #abefc6;
+  --warn-fg: #b54708; --warn-bg: #fffaeb; --warn-bd: #fedf89;
+  --err-fg:  #b42318; --err-bg:  #fef3f2; --err-bd:  #fecdca;
+  --info-fg: #175cd3; --info-bg: #eff8ff; --info-bd: #b2ddff;
+  --neu-fg:  #475467; --neu-bg:  #f2f4f7; --neu-bd:  #e3e7ed;
+
+  /* ---------- Semantic ---------- */
+  --surface:        var(--n-0);
+  --surface-quiet:  var(--n-25);
+  --surface-sunken: var(--n-50);
+  --text:           var(--n-800);
+  --text-2:         var(--n-600);
+  --text-3:         var(--n-500);
+  --text-invert:    var(--n-0);
+  --line:           var(--n-200);
+  --line-soft:      var(--n-100);
+  --line-strong:    var(--n-300);
+  --focus-ring:     0 0 0 2px var(--n-0), 0 0 0 4px var(--accent);
+
+  /* ---------- Type (Inter) ---------- */
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --fs-10: 10px; --lh-10: 16px;   /* overline labels (UPPERCASE) */
+  --fs-12: 12px; --lh-12: 16px;   /* secondary line, meta */
+  --fs-13: 13px; --lh-13: 20px;   /* table header, subtitle */
+  --fs-14: 14px; --lh-14: 20px;   /* table body, controls */
+  --fs-16: 16px; --lh-16: 24px;
+  --fs-24: 24px; --lh-24: 32px;   /* page title */
+  --fw-regular: 400; --fw-medium: 500; --fw-semi: 600; --fw-bold: 700;
+
+  /* ---------- Space (4-pt) ---------- */
+  --s-2: 2px; --s-4: 4px; --s-6: 6px; --s-8: 8px; --s-12: 12px;
+  --s-16: 16px; --s-20: 20px; --s-24: 24px; --s-32: 32px; --s-40: 40px;
+
+  /* ---------- Radius ---------- */
+  --r-4: 4px;      /* checkbox, pager squares, input inside a cell */
+  --r-6: 6px;      /* controls and buttons */
+  --r-8: 8px;      /* cards, table frame, popovers */
+  --r-pill: 999px; /* badges */
+
+  /* ---------- Sizes ---------- */
+  --control-h: 40px;       /* buttons, selects, search */
+  --control-h-sm: 32px;    /* buttons/inputs inside cells */
+  --icon-sm: 16px;
+  --icon-md: 18px;
+  --icon-lg: 20px;
+
+  /* ---------- Table density (row heights) ---------- */
+  --row-compact: 44px;     /* dense reports, single-line cells */
+  --row-default: 56px;     /* fits two-line cells with air (was 48: cramped on monitors) */
+  --row-comfortable: 64px;
+  --cell-py: 8px;          /* minimum space above and below cell content */
+  --stack-gap: 2px;        /* between a cell's first and second line */
+  --head-h: 44px;
+  --group-h: 32px;         /* group label row above the column names (grouped header): 16px label + 8px above and below */
+  --group-bg: var(--n-100);/* group row is a step darker than the column row (n-50) — user, 4 Dec */
+  --cell-px: 16px;         /* horizontal cell padding */
+  --nest-bg: var(--n-50);  /* expanded parent row + its child-table panel */
+  --nest-indent: 48px;     /* child table starts under the parent's avatar/name */
+
+  /* ---------- Elevation (popovers, sticky edges only) ---------- */
+  --shadow-pop: 0 1px 2px rgba(16, 24, 40, .06), 0 8px 24px rgba(16, 24, 40, .10);
+  --shadow-edge-r: 6px 0 8px -6px rgba(16, 24, 40, .14);
+  --shadow-edge-l: -6px 0 8px -6px rgba(16, 24, 40, .14);
+
+  /* ---------- Motion ---------- */
+  --ease: cubic-bezier(.2, 0, 0, 1);
+  --t-fast: 120ms;
+}

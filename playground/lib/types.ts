@@ -49,6 +49,9 @@ export type Prototype = {
   owner: string;
   created: string;
   products: string[];
+  /** The folder inside each product's folder, such as Inventory in Billing ("" for none). */
+  folder: string;
+  folderSlug: string;
   kind: "code" | "embed" | "link";
   frame: Frame;
   status: "active" | "hidden";

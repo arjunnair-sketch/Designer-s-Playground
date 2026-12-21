@@ -256,6 +256,8 @@ for (const slug of existsSync(join(PG, "prototypes")) ? readdirSync(join(PG, "pr
     owner: str(m.owner),
     created: str(m.created),
     products: Array.isArray(m.products) ? m.products : [],
+    folder: str(m.folder),
+    folderSlug: slugify(str(m.folder)),
     kind: m.kind ?? "code",
     frame: m.frame ?? "phone",
     status: m.status ?? "active",
@@ -270,6 +272,8 @@ for (const slug of existsSync(join(PG, "prototypes")) ? readdirSync(join(PG, "pr
   if (!/^\d{4}-\d{2}-\d{2}$/.test(p.created)) problem(where, "created must be a date like 2026-12-15");
   if (!Array.isArray(m.products)) problem(where, "products must be a list of product ids from products.json (it can be empty)");
   for (const id of p.products) if (!productIds.has(id)) problem(where, `unknown product "${id}" (see products.json)`);
+  if (p.folder && !p.folderSlug) problem(where, "folder needs a name with letters or numbers, like Inventory");
+  if (p.folder && !p.products.length) problem(where, "a folder sits inside a product, so products can't be empty");
   if (!KINDS.includes(p.kind)) problem(where, `kind must be one of: ${KINDS.join(", ")}`);
   if (!FRAMES.includes(p.frame)) problem(where, `frame must be one of: ${FRAMES.join(", ")}`);
   if (!["active", "hidden"].includes(p.status)) problem(where, 'status must be "active" or "hidden"');
@@ -326,7 +330,7 @@ const SECTION_LABEL = { playbooks: "Playbook", projects: "Project notes", resear
 const productName = (id) => products.find((p) => p.id === id)?.name ?? id;
 const index = [
   ...products.map((p) => ({ kind: "Product", title: p.name, text: "", href: `/products/${p.id}` })),
-  ...prototypes.filter((p) => p.status !== "hidden").map((p) => ({ kind: p.variantOf ? "Variant" : "Prototype", title: p.title, text: [p.summary, p.variantNote, p.products.map(productName).join(" "), p.owner].join(" "), href: `/prototypes/${p.slug}` })),
+  ...prototypes.filter((p) => p.status !== "hidden").map((p) => ({ kind: p.variantOf ? "Variant" : "Prototype", title: p.title, text: [p.summary, p.variantNote, p.products.map(productName).join(" "), p.folder, p.owner].join(" "), href: `/prototypes/${p.slug}` })),
   ...catalog.map((e) => ({ kind: TYPE_LABEL[e.type] ?? e.type, title: e.title, text: [e.summary, e.useWhen, e.products.map(productName).join(", "), e.tags.join(", ")].filter(Boolean).join(" · "), href: e.route || e.url, external: !e.route && Boolean(e.url) })),
   ...docs.map((d) => ({ kind: SECTION_LABEL[d.section], title: d.title, text: docText.get(d.route) ?? "", href: d.route })),
 ].filter((i) => i.href);

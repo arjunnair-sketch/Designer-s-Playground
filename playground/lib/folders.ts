@@ -1,6 +1,7 @@
 // The playground's folders: what each one holds and how it shows on the home page.
 import type { Paper } from "@/components/FolderIcon";
-import { catalog, docs, entriesForProduct, productName, products, visiblePrototypes } from "./hub";
+import type { Crumb } from "@/components/Shell";
+import { catalog, docs, entriesForProduct, productName, products, prototypesForProduct, visiblePrototypes } from "./hub";
 import type { CatalogEntry, Prototype } from "./types";
 
 export type Folder = { id: string; href: string; name: string; count: string; papers: Paper[] };
@@ -29,15 +30,26 @@ export function withVariantsAfter(list: Prototype[]) {
   return originals.flatMap((o) => [o, ...list.filter((v) => v.variantOf === o.slug)]);
 }
 
-/** What a product's folder holds. */
+/** What a product's folder holds: its own folders, the prototypes outside them, and the hub's entries. */
 export function productContents(id: string) {
-  return { prototypes: withVariantsAfter(visiblePrototypes().filter((p) => p.products.includes(id))), entries: entriesForProduct(id) };
+  const all = withVariantsAfter(prototypesForProduct(id));
+  const names = new Map(all.filter((p) => p.folder).map((p) => [p.folderSlug, p.folder]));
+  const folders = [...names].map(([slug, name]): Folder => {
+    const inside = all.filter((p) => p.folderSlug === slug);
+    return { id: slug, href: `/products/${id}/${slug}`, name, count: countLabel(inside.length, "item", "items"), papers: papersFor(inside, []) };
+  });
+  return { all, folders: folders.sort((a, b) => a.name.localeCompare(b.name)), prototypes: all.filter((p) => !p.folder), entries: entriesForProduct(id) };
 }
 
-/** Where a prototype's page leads back to: its first product's folder, or Other prototypes. */
-export function folderOf(p: Prototype) {
+/** What a folder inside a product holds, such as Inventory in Billing. */
+export const productFolderContents = (id: string, slug: string) => withVariantsAfter(prototypesForProduct(id).filter((p) => p.folderSlug === slug));
+
+/** The folders a prototype sits in, outermost first: its first product, then the folder inside it. */
+export function trailOf(p: Prototype): Crumb[] {
   const id = p.products[0];
-  return id ? { href: `/products/${id}`, name: productName(id) } : { href: "/prototypes", name: "Other prototypes" };
+  if (!id) return [{ href: "/prototypes", label: "Other prototypes" }];
+  const product = { href: `/products/${id}`, label: productName(id) };
+  return p.folder ? [product, { href: `/products/${id}/${p.folderSlug}`, label: p.folder }] : [product];
 }
 
 const papersFor = (protos: Prototype[], entries: CatalogEntry[]): Paper[] =>
@@ -58,8 +70,8 @@ export function homeFolders(): Folder[] {
       papers: design.slice(0, 3).map((e): Paper => ({ kind: e.type === "asset" ? "ui" : "doc" })),
     },
     ...products.map((p) => {
-      const { prototypes, entries } = productContents(p.id);
-      return { id: p.id, href: `/products/${p.id}`, name: p.name, count: countLabel(prototypes.length + entries.length, "item", "items"), papers: papersFor(prototypes, entries) };
+      const { all, entries } = productContents(p.id);
+      return { id: p.id, href: `/products/${p.id}`, name: p.name, count: countLabel(all.length + entries.length, "item", "items"), papers: papersFor(all, entries) };
     }),
     ...(other.length ? [{ id: "prototypes", href: "/prototypes", name: "Other prototypes", count: countLabel(other.length, "item", "items"), papers: papersFor(other, []) }] : []),
     { id: "references", href: "/references", name: "References", count: countLabel(refs.length, "item", "items"), papers: refs.slice(0, 3).map((): Paper => ({ kind: "doc" })) },

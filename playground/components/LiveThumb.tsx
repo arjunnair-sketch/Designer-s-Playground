@@ -15,7 +15,8 @@ export function LiveThumb({ p }: { p: Prototype }) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={p.cover} alt="" className="size-full object-cover object-top" loading="lazy" />;
   }
-  if (p.kind !== "code") {
+  const hosted = p.kind === "embed" && p.url.startsWith("/static/");
+  if (p.kind !== "code" && !hosted) {
     return (
       <div className="flex size-full items-center justify-center text-body-m text-text-tertiary">
         {p.kind === "embed" ? "Shown from its own site" : "Opens on its own site"}
@@ -25,7 +26,7 @@ export function LiveThumb({ p }: { p: Prototype }) {
   const s = SPEC[p.frame];
   const frame = (
     <iframe
-      src={`/prototypes/${p.slug}/view`}
+      src={hosted ? p.url : `/prototypes/${p.slug}/view`}
       title={`${p.title}, preview`}
       loading="lazy"
       tabIndex={-1}

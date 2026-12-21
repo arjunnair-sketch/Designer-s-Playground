@@ -1,0 +1,15 @@
+{
+  "title": "Table",
+  "summary": "The inventory revamp's table and form parts in every state: header, body and input cells, status pills, grouped headers, nested rows, toolbars, and empty, loading and error states. It has its own look, not Pantheon's.",
+  "products": [
+    "billing"
+  ],
+  "folder": "Inventory",
+  "owner": "Design team",
+  "created": "2026-12-21",
+  "kind": "embed",
+  "frame": "full",
+  "url": "/static/inventory-table/components.html",
+  "status": "active",
+  "public": false
+}

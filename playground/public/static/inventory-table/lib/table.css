@@ -1,0 +1,455 @@
+/* =====================================================================
+   TABLE — frame, header cells, body cells, rows, toolbar, total, footer
+   Model (after Blade): every body cell = content type × state × density
+   × selected. States: default · hover · focus · selected · disabled.
+   Density is set once on the table: compact 44 · default 56 · comfortable 64.
+   ===================================================================== */
+
+.tbl-frame {
+  --row-h: var(--row-default);
+  --row-hover: #f8f9fb;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-8);
+  overflow: hidden;
+  font-family: var(--font);
+  color: var(--text);
+}
+.tbl-frame[data-density="compact"]     { --row-h: var(--row-compact); }
+.tbl-frame[data-density="comfortable"] { --row-h: var(--row-comfortable); }
+
+/* Scroll area: both axes, so the header sticks and the footer stays put */
+.tbl-scroll {
+  position: relative;
+  overflow: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--n-300) transparent;
+}
+.tbl-scroll::-webkit-scrollbar { height: 8px; width: 8px; }
+.tbl-scroll::-webkit-scrollbar-thumb { background: var(--n-300); border-radius: 8px; }
+
+table.tbl {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: auto;
+  font-size: var(--fs-14);
+  line-height: var(--lh-14);
+}
+
+/* ---------------------------------------------------------------------
+   HEADER CELLS
+   types: text (left) · numeric (right) · selection · actions/spacer · group
+   states: default · hover (sortable) · sorted asc/desc · disabled
+   --------------------------------------------------------------------- */
+.th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: var(--head-h);
+  padding: 0 var(--cell-px);
+  background: var(--surface-sunken);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-13);
+  line-height: var(--lh-13);
+  font-weight: var(--fw-semi);
+  color: var(--text);
+  text-align: left;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.th.is-num { text-align: right; }
+.th.is-center { text-align: center; }
+.th .th__inner { display: inline-flex; align-items: center; gap: var(--s-4); max-width: 100%; }
+.th.is-num .th__inner { flex-direction: row-reverse; }        /* sort icon sits on the outside edge */
+.th .th__sub { display: block; font-size: var(--fs-12); line-height: var(--lh-12); font-weight: var(--fw-regular); color: var(--text-2); }
+
+/* sortable header = a button filling the cell */
+.th-sort {
+  all: unset;
+  display: inline-flex; align-items: center; gap: var(--s-4);
+  cursor: pointer; border-radius: var(--r-4);
+  color: inherit; font: inherit;
+}
+.th.is-num .th-sort { flex-direction: row-reverse; }
+.th-sort .icon { width: 14px; height: 14px; color: var(--text-3); transition: color var(--t-fast) var(--ease); }
+.th-sort:hover .icon, .th.is-hover .th-sort .icon { color: var(--text); }
+.th:has(.th-sort):not(.is-disabled):hover, .th.is-hover:has(.th-sort) { background: var(--n-75); cursor: pointer; }
+.th-sort:focus-visible { box-shadow: var(--focus-ring); }
+.th.is-sorted { color: var(--text); }
+.th.is-sorted .th-sort .icon { color: var(--text); }
+.th.is-disabled { color: var(--text-3); }
+.th.is-disabled .th-sort { cursor: default; }
+
+/* ---------------------------------------------------------------------
+   GROUPED HEADER (2 header rows) — group labels over the column names
+   (user, 4 Dec, from the Stock summary design: MATERIALS · AVAILABLE STOCK ·
+   STOCK MOVEMENTS · RECONCILIATION).
+   markup: <thead><tr class="tr-groups"><th class="th-group" colspan="n">…</th>…</tr>
+           <tr><th class="th">…column names…</th></tr></thead>
+   TBL.groups(frame) draws the line that starts each group, down through the
+   header and every row (adds .is-group-start to the first cell of each group).
+   Both rows stay stuck together on scroll; frozen columns freeze their group cell.
+   --------------------------------------------------------------------- */
+.th-group {
+  position: sticky; top: 0; z-index: 3;
+  height: var(--group-h);
+  padding: 0 var(--cell-px);                      /* label centred: 8px above and below (it sat on the row's bottom edge) */
+  background: var(--group-bg);                    /* a step darker than the column row below it (user, 4 Dec) */
+  font-size: var(--fs-10); line-height: var(--lh-10);
+  font-weight: var(--fw-semi); letter-spacing: .04em; text-transform: uppercase;
+  color: var(--text-2);
+  text-align: left; white-space: nowrap; vertical-align: middle;
+}
+.th-group.is-sticky-l, .th-group.is-sticky-r { z-index: 4; }
+.tr-groups + tr > .th { top: var(--group-h); }   /* the column row sticks right under the group row */
+.is-group-start { border-left: 1px solid var(--line); }
+/* the label slides along while the table scrolls sideways, so it never hides under a frozen column */
+.th-group__label { display: inline-block; }
+.th-group:not(.is-sticky-l):not(.is-sticky-r) .th-group__label { position: sticky; left: calc(var(--group-pin, 0px) + var(--cell-px)); }
+.is-sticky-edge-l + .is-group-start { border-left-color: transparent; }   /* the frozen edge already draws this line */
+
+/* selection + action columns */
+.th.th-select, .td.td-select { width: 48px; min-width: 48px; padding: 0; text-align: center; }
+.th.th-actions, .td.td-actions { width: 1%; white-space: nowrap; text-align: right; }
+
+/* ---------------------------------------------------------------------
+   BODY CELLS
+   --------------------------------------------------------------------- */
+.td {
+  height: var(--row-h);
+  padding: var(--cell-py) var(--cell-px);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line-soft);
+  vertical-align: middle;
+  white-space: nowrap;
+  transition: background-color var(--t-fast) var(--ease);
+}
+tbody > tr:last-child > .td { border-bottom: 0; }
+.td.is-num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* cell content layout */
+.cell { display: flex; align-items: center; gap: var(--s-8); min-width: 0; }
+.cell--num { justify-content: flex-end; font-variant-numeric: tabular-nums; }
+.cell--center { justify-content: center; }
+.cell__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cell__title { font-weight: var(--fw-semi); }   /* the row's name (vendor, party) in the first column */
+.cell__stack { display: flex; flex-direction: column; gap: var(--stack-gap); min-width: 0; }
+.cell__stack .cell__text { line-height: var(--lh-14); }
+.cell--num .cell__stack { align-items: flex-end; }
+.cell__sub { font-size: var(--fs-12); line-height: var(--lh-12); color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cell__end { margin-left: auto; display: inline-flex; }
+.cell__unit { color: var(--text-2); }
+.cell__empty { color: var(--text-3); }
+
+/* icons inside cells (Lucide). Placement rules:
+   leading  = before text, 8px gap
+   trailing = right after text, 4px gap (status/meaning of the value)
+   end      = pinned to the cell's far edge (navigation: chevron, external)
+   numeric  = always LEADING, so digits stay flush right
+   only     = centred, the cell has no text                                  */
+.cell .icon { width: var(--icon-sm); height: var(--icon-sm); flex: none; color: var(--text-2); stroke-width: 1.75; }
+.tbl-frame[data-density="comfortable"] .cell .icon { width: var(--icon-md); height: var(--icon-md); }
+.cell .icon--trailing { margin-left: calc(var(--s-4) - var(--s-8)); }
+.cell .icon--ok { color: var(--ok-fg); }
+.cell .icon--warn { color: var(--warn-fg); }
+.cell .icon--err { color: var(--err-fg); }
+
+/* avatar / asset */
+.cell__avatar {
+  flex: none; width: 28px; height: 28px; border-radius: 50%;
+  display: inline-grid; place-items: center;
+  background: var(--n-75); color: var(--text-2);
+  font-size: 11px; font-weight: var(--fw-semi); letter-spacing: .02em;
+}
+.tbl-frame[data-density="compact"] .cell__avatar { width: 24px; height: 24px; font-size: 10px; }
+
+/* link text */
+.cell__link { color: var(--accent); text-decoration: none; font-weight: var(--fw-medium); border-radius: var(--r-4); }
+.cell__link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cell__link:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* money: always semibold so amounts stand apart from names and dates (rule, 4 Dec);
+   symbol and paise keep the weight but use the quieter colour */
+.money { font-variant-numeric: tabular-nums; font-weight: var(--fw-semi); }
+.cell__link .money__sym, .cell__link .money__dec { color: inherit; opacity: .8; }
+.money__sym { color: var(--text-2); margin-right: 1px; }
+.money__dec { color: var(--text-2); }
+.money.is-neg, .num.is-neg { color: var(--err-fg); }
+.money.is-pos, .num.is-pos { color: var(--ok-fg); }
+.money.is-neg .money__sym, .money.is-neg .money__dec,
+.money.is-pos .money__sym, .money.is-pos .money__dec { color: inherit; opacity: .75; }
+.td.is-strong, .cell.is-strong { font-weight: var(--fw-semi); }
+
+/* attention cell (a problem value, e.g. negative difference) */
+.td.is-alert { background: var(--err-bg); color: var(--err-fg); }
+
+/* ---------------------------------------------------------------------
+   ROW + CELL STATES
+   default · hover · focus · selected · disabled  (+ muted, expanded)
+   `.is-*` classes force a state for the component sheet; real tables get
+   hover from :hover and focus from :focus-visible.
+   --------------------------------------------------------------------- */
+tbody > tr:hover > .td, .td.is-hover, tr.is-hover > .td { background: var(--row-hover); }
+
+.td.is-focus, .td:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+
+tr.is-selected > .td, .td.is-selected { background: var(--accent-tint); }
+tr.is-selected:hover > .td, .td.is-selected.is-hover { background: var(--accent-tint-2); }
+
+tr.is-disabled .td, .td.is-disabled { color: var(--text-3); cursor: not-allowed; }
+tr.is-disabled .td .icon, .td.is-disabled .icon { color: var(--text-3); }
+tr.is-disabled .td .badge, .td.is-disabled .badge,
+tr.is-disabled .td .cell__avatar, .td.is-disabled .cell__avatar { filter: grayscale(1); opacity: .6; }
+tr.is-disabled .td .cell__link, .td.is-disabled .cell__link { color: var(--text-3); pointer-events: none; }
+tr.is-disabled:hover > .td { background: var(--surface); }
+
+/* muted = row exists but has nothing to act on (e.g. no stock entry yet) */
+tr.is-muted > .td { color: var(--text-3); background: var(--surface-quiet); }
+
+/* ---------------------------------------------------------------------
+   STICKY COLUMNS (KGK): first column(s) left, actions right.
+   The frame gets .is-scrolled-x / .is-scroll-end from JS for the shadows.
+   --------------------------------------------------------------------- */
+.is-sticky-l { position: sticky; left: 0; z-index: 2; }
+.is-sticky-l.is-sticky-l2 { left: 48px; }           /* second sticky col after a selection col */
+.is-sticky-r { position: sticky; right: 0; z-index: 2; }
+.th.is-sticky-l, .th.is-sticky-r { z-index: 4; }
+.is-sticky-edge-l { border-right: 1px solid var(--line); }
+.is-sticky-edge-r { border-left: 1px solid var(--line); }
+.tbl-frame.is-scrolled-x .is-sticky-edge-l { box-shadow: var(--shadow-edge-r); }
+.tbl-frame:not(.is-scroll-end) .is-sticky-edge-r { box-shadow: var(--shadow-edge-l); }
+
+/* ---------------------------------------------------------------------
+   EXPANDABLE ROW
+   --------------------------------------------------------------------- */
+.expand-btn {
+  all: unset; cursor: pointer; flex: none;
+  width: 24px; height: 24px; border-radius: var(--r-4);
+  display: inline-grid; place-items: center; color: var(--text-2);
+}
+.expand-btn:hover { background: var(--n-75); color: var(--text); }
+.expand-btn:focus-visible { box-shadow: var(--focus-ring); }
+.expand-btn .icon { width: 16px; height: 16px; transition: transform 160ms var(--ease); }
+tr.is-expanded > .td .expand-btn .icon { transform: rotate(90deg); }
+tr.tr-detail > .td { background: var(--surface-quiet); padding: var(--s-12) var(--cell-px) var(--s-16); height: auto; white-space: normal; }
+tr.tr-detail:hover > .td { background: var(--surface-quiet); }
+/* detail content stays in view while the table scrolls sideways */
+.detail-inner { position: sticky; left: 64px; display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s-8) var(--s-32); max-width: min(100%, 1100px); font-size: var(--fs-13); color: var(--text-2); }
+.detail-inner b { color: var(--text); font-weight: var(--fw-semi); }
+
+/* ---------------------------------------------------------------------
+   NESTED TABLE — a child table inside an expanded parent row
+   (user, 2 Dec). One level only. The parent row and its panel share one
+   tint so they read as one block; the child is a normal .tbl-frame with
+   the same header, cells, pills and density as the parent.
+   Markup:  tr.is-expanded.has-nest  +  tr.tr-detail.tr-nest > td[colspan]
+            > .nest > .nest__head + .tbl-frame.tbl-nested
+   --------------------------------------------------------------------- */
+.tbl-frame:has(.tbl-nested) > .tbl-scroll { container-type: inline-size; }
+tr.has-nest.is-expanded > .td { background: var(--nest-bg); border-bottom-color: transparent; }
+tr.has-nest.is-expanded:hover > .td { background: var(--nest-bg); }
+tr.tr-nest > .td { padding: 0; background: var(--nest-bg); border-bottom: 1px solid var(--line); }
+tr.tr-nest:hover > .td { background: var(--nest-bg); }
+/* the panel stays in view while the parent scrolls sideways */
+.tr-nest .nest { position: sticky; left: 0; width: 100%; width: 100cqw; }
+.nest { box-sizing: border-box; padding: 0 var(--cell-px) var(--s-16) var(--nest-indent); white-space: normal; }
+.nest__head { display: flex; align-items: center; gap: var(--s-12); min-height: 40px; margin-bottom: var(--s-8); }
+.nest__title { font-size: var(--fs-13); line-height: var(--lh-13); font-weight: var(--fw-semi); color: var(--text); }
+.nest__meta { font-size: var(--fs-13); line-height: var(--lh-13); color: var(--text-2); }
+.nest__end { margin-left: auto; display: flex; align-items: center; gap: var(--s-8); }
+
+.tbl-frame.tbl-nested { --row-h: inherit; isolation: isolate; }   /* follows the parent's density */
+.tbl-nested .th { background: var(--n-75); }
+.tbl-nested .tbl-footer { min-height: 44px; }
+
+/* a child row being edited in place: white, blue edge, fields in cells */
+tr.is-editing > .td { background: var(--surface); }
+tbody > tr.is-editing:hover > .td { background: var(--surface); }
+tr.is-editing > .td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
+.cell-field.is-date input { cursor: pointer; }
+
+/* ---------------------------------------------------------------------
+   IN-CELL CONTROLS: checkbox, input, select, switch, icon buttons
+   --------------------------------------------------------------------- */
+.cb {
+  appearance: none; -webkit-appearance: none; margin: 0;
+  width: 16px; height: 16px; border-radius: var(--r-4);
+  border: 1.5px solid var(--n-300); background: var(--surface);
+  display: inline-grid; place-items: center; cursor: pointer; vertical-align: middle;
+  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+.cb:hover { border-color: var(--n-500); }
+.cb:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.cb:checked, .cb:indeterminate { background: var(--n-800); border-color: var(--n-800); }
+.cb:checked::after {
+  content: ""; width: 9px; height: 5px; margin-top: -2px;
+  border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg);
+}
+.cb:indeterminate::after { content: ""; width: 8px; height: 2px; background: #fff; border-radius: 1px; }
+.cb:disabled { background: var(--n-50); border-color: var(--n-200); cursor: not-allowed; }
+.cb:disabled:checked { background: var(--n-300); border-color: var(--n-300); }
+
+/* text / number input inside a cell */
+.cell-field {
+  display: flex; align-items: center; gap: var(--s-6);
+  width: 100%; min-width: 96px; height: var(--control-h-sm);
+  padding: 0 var(--s-8);
+  background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--r-4);
+  transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+}
+.tbl-frame[data-density="compact"] .cell-field { height: 28px; }
+.cell-field input, .cell-field select {
+  all: unset; flex: 1 1 auto; min-width: 0;
+  font: inherit; font-size: var(--fs-14); color: var(--text);
+}
+.cell-field input::placeholder { color: var(--text-3); }
+.cell-field.is-num input { text-align: right; font-variant-numeric: tabular-nums; }
+.cell-field .cell-field__unit { flex: none; color: var(--text-2); font-size: var(--fs-13); }
+.cell-field .icon { width: 14px; height: 14px; color: var(--text-2); flex: none; }
+.cell-field:hover, .cell-field.is-hover { border-color: var(--line-strong); }
+.cell-field:focus-within, .cell-field.is-focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(19, 97, 206, .14); }
+.cell-field.is-filled { background: var(--surface); }
+.cell-field.is-error { border-color: var(--err-fg); background: var(--err-bg); }
+.cell-field.is-error .icon { color: var(--err-fg); }
+.cell-field.is-disabled { background: var(--n-50); border-color: var(--n-100); color: var(--text-3); cursor: not-allowed; }
+.cell-field.is-disabled input, .cell-field.is-disabled select { color: var(--text-3); cursor: not-allowed; }
+.cell-field.is-readonly { background: transparent; border-color: transparent; padding-left: 0; padding-right: 0; }
+.cell-field select { cursor: pointer; padding-right: 2px; }
+.cell-hint { display: block; margin-top: 2px; font-size: var(--fs-12); line-height: var(--lh-12); color: var(--err-fg); white-space: normal; }
+
+/* switch */
+.switch { position: relative; display: inline-flex; width: 32px; height: 18px; flex: none; }
+.switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.switch span { width: 100%; height: 100%; border-radius: 999px; background: var(--n-300); transition: background-color var(--t-fast) var(--ease); }
+.switch span::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(16,24,40,.2); transition: transform 160ms var(--ease); }
+.switch input:checked + span { background: var(--n-800); }
+.switch input:checked + span::after { transform: translateX(14px); }
+.switch input:focus-visible + span { box-shadow: var(--focus-ring); }
+.switch input:disabled + span { opacity: .45; cursor: not-allowed; }
+
+/* icon buttons (row actions) */
+.icon-btn {
+  all: unset; box-sizing: border-box; cursor: pointer;
+  width: 32px; height: 32px; border-radius: var(--r-6);
+  display: inline-grid; place-items: center;
+  color: var(--text-2);
+  transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.tbl-frame[data-density="compact"] .icon-btn { width: 28px; height: 28px; }
+.icon-btn .icon { width: 16px; height: 16px; stroke-width: 1.75; }
+.icon-btn:hover, .icon-btn.is-hover { background: var(--n-75); color: var(--text); }
+.icon-btn:focus-visible { box-shadow: var(--focus-ring); }
+.icon-btn--danger:hover { background: var(--err-bg); color: var(--err-fg); }
+.icon-btn:disabled, .icon-btn.is-disabled { color: var(--n-300); background: none; cursor: not-allowed; }
+.row-actions { display: inline-flex; align-items: center; gap: 2px; }
+
+/* ---------------------------------------------------------------------
+   BADGES (status)
+   --------------------------------------------------------------------- */
+/* plain pill, no dot (user, 2 Dec); the word carries the meaning */
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 26px; padding: 0 10px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-13); line-height: 1; font-weight: var(--fw-medium);
+  white-space: nowrap;
+  background: var(--neu-bg); color: var(--neu-fg);
+}
+.badge .icon { width: 14px; height: 14px; margin-left: -2px; stroke-width: 2; }
+.tbl-frame[data-density="compact"] .badge { height: 22px; padding: 0 8px; font-size: var(--fs-12); }
+.badge--ok   { background: var(--ok-bg);   color: var(--ok-fg); }
+.badge--warn { background: var(--warn-bg); color: var(--warn-fg); }
+.badge--err  { background: var(--err-bg);  color: var(--err-fg); }
+.badge--info { background: var(--info-bg); color: var(--info-fg); }
+.badge--neu  { background: var(--neu-bg);  color: var(--neu-fg); }
+
+/* ---------------------------------------------------------------------
+   TOOLBAR (above the table) — default and bulk-action mode
+   --------------------------------------------------------------------- */
+.tbl-toolbar {
+  display: flex; align-items: center; gap: var(--s-12);
+  min-height: 52px; padding: var(--s-8) var(--s-16);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.tbl-toolbar__title { font-size: var(--fs-14); font-weight: var(--fw-semi); }
+.tbl-toolbar__meta { font-size: var(--fs-13); color: var(--text-2); }
+.tbl-toolbar__end { margin-left: auto; display: flex; align-items: center; gap: var(--s-8); }
+.tbl-toolbar.is-bulk { background: var(--n-800); color: var(--text-invert); border-bottom-color: var(--n-800); }
+.tbl-toolbar.is-bulk .tbl-toolbar__meta { color: rgba(255,255,255,.72); }
+
+/* ---------------------------------------------------------------------
+   TOTAL ROW (sticky to the bottom of the scroll area)
+   --------------------------------------------------------------------- */
+tfoot .td {
+  position: sticky; bottom: 0; z-index: 2;
+  background: var(--surface-quiet);
+  border-top: 1px solid var(--line); border-bottom: 0;
+  font-weight: var(--fw-semi);
+}
+tfoot .td.is-sticky-l, tfoot .td.is-sticky-r { z-index: 3; }
+tfoot tr:hover .td { background: var(--surface-quiet); }
+
+/* ---------------------------------------------------------------------
+   FOOTER — count · rows per page · pager
+   --------------------------------------------------------------------- */
+.tbl-footer {
+  display: flex; align-items: center; gap: var(--s-16);
+  min-height: 56px; padding: var(--s-8) var(--s-16);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  font-size: var(--fs-13); color: var(--text-2);
+}
+.tbl-footer__end { margin-left: auto; display: flex; align-items: center; gap: var(--s-16); }
+.rows-per-page { display: inline-flex; align-items: center; gap: var(--s-8); }
+.pager { display: inline-flex; align-items: center; gap: var(--s-4); }
+.pager button {
+  all: unset; box-sizing: border-box; cursor: pointer;
+  min-width: 32px; height: 32px; padding: 0 6px; border-radius: var(--r-4);
+  display: inline-grid; place-items: center;
+  font-size: var(--fs-13); font-variant-numeric: tabular-nums; color: var(--text-2);
+}
+.pager button:hover { background: var(--n-75); color: var(--text); }
+.pager button:focus-visible { box-shadow: var(--focus-ring); }
+.pager button[aria-current="page"] { background: var(--n-800); color: var(--text-invert); font-weight: var(--fw-semi); }
+.pager button:disabled { color: var(--n-300); background: none; cursor: not-allowed; }
+.pager .icon { width: 16px; height: 16px; }
+.pager__gap { min-width: 24px; text-align: center; color: var(--text-3); }
+
+/* ---------------------------------------------------------------------
+   EMPTY · NO RESULTS · ERROR · LOADING
+   --------------------------------------------------------------------- */
+.tbl-state {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--s-8); padding: var(--s-40) var(--s-24); text-align: center;
+}
+.tbl-state .icon { width: 24px; height: 24px; color: var(--text-3); margin-bottom: var(--s-4); }
+.tbl-state__title { font-size: var(--fs-14); font-weight: var(--fw-semi); color: var(--text); }
+.tbl-state__text { font-size: var(--fs-13); color: var(--text-2); max-width: 360px; }
+.tbl-state .btn { margin-top: var(--s-8); }
+
+.skel { display: block; height: 10px; border-radius: 4px; background: linear-gradient(90deg, var(--n-100) 0%, var(--n-50) 50%, var(--n-100) 100%); background-size: 200% 100%; animation: skel 1.2s linear infinite; }
+@keyframes skel { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+
+/* ---------------------------------------------------------------------
+   ENTRY TABLE (stock counts) — added for Manage stock, 2 Dec
+   --------------------------------------------------------------------- */
+/* one or two unit fields side by side; the unit sits inside each field */
+.field-pair { display: flex; align-items: flex-start; gap: var(--s-8); }
+.field-pair .cell-field { width: 128px; min-width: 0; flex: none; }
+.field-pair .cell-field__unit { min-width: 24px; text-align: left; font-weight: var(--fw-medium); }
+/* a row that has a value typed in it */
+tr.is-entered > .td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
+/* quiet marker before a name (e.g. favourite), not a control */
+.cell__mark { flex: none; width: 14px !important; height: 14px !important; color: #f5a524 !important; fill: #f5a524; }
+/* an icon button with something behind it (e.g. a comment already written) */
+.icon-btn.has-dot { position: relative; }
+.icon-btn.has-dot::after { content: ""; position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--surface); }
