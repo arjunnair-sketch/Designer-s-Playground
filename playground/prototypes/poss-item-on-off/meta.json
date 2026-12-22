@@ -1,0 +1,15 @@
+{
+  "title": "Item On/Off",
+  "summary": "Turn menu items, add-ons, categories and quick sections off or on from the POS, for every integration at once or one store. Turning off asks for how long, with a calendar for a custom time.",
+  "products": [
+    "electron-poss"
+  ],
+  "folder": "Menu",
+  "owner": "Design team",
+  "created": "2026-12-22",
+  "kind": "embed",
+  "frame": "full",
+  "url": "/static/item-on-off/poss/index.html",
+  "status": "active",
+  "public": false
+}
