@@ -1,0 +1,15 @@
+{
+  "title": "Date picker",
+  "summary": "The inventory revamp's date pickers: a date range with quick picks, one day for forms, and a date you type or pick inside a table cell. Every state, limits, keyboard and rules. It has its own look, not Pantheon's.",
+  "products": [
+    "billing"
+  ],
+  "folder": "Inventory",
+  "owner": "Design team",
+  "created": "2026-12-22",
+  "kind": "embed",
+  "frame": "full",
+  "url": "/static/inventory-table/date-picker.html",
+  "status": "active",
+  "public": false
+}

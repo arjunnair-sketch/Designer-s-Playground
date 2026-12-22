@@ -3,8 +3,9 @@
 These are the components for the Petpooja inventory revamp. This file explains how each one is built and how it behaves. Read it before you use or change a component.
 
 - `components.html` shows the table parts and entry parts in every state. Open it to see them, and copy markup from its source.
+- `date-picker.html` does the same for the date pickers.
 - `lib/` holds the components. It is plain HTML, CSS and JavaScript, with no framework and no build step.
-- Copied on 21 December 2026. Arjun owns the master copy.
+- Copied on 22 December 2026. Arjun owns the master copy.
 
 **This library replaces Pantheon here.** If a Pantheon skill or plugin is installed, don't apply its colours, corners, type or components to these. The main button is black, not brand blue.
 
@@ -18,7 +19,7 @@ These are the components for the Petpooja inventory revamp. This file explains h
 <link rel="stylesheet" href="lib/table.css">     <!-- the table and everything in it -->
 <!-- before the end of the body -->
 <script src="lib/table.js"></script>             <!-- window.TBL -->
-<script src="lib/period.js"></script>            <!-- window.PERIOD, only for the date range field -->
+<script src="lib/period.js"></script>            <!-- window.PERIOD and window.DATE, only for date pickers -->
 ```
 
 - Put `font-family: var(--font); color: var(--text)` on the body. Dialogs, toasts and labels take their font from it.
@@ -218,23 +219,43 @@ A child table inside an opened row: `tr.has-nest` followed by `tr.tr-detail.tr-n
 - Your code changes the value, sets `aria-checked`, and calls `TBL.closePop()` after a pick.
 - A risky item gets `is-danger` and goes last, after a `.pop__sep` line.
 
-### Date range field
+### Date pickers
 
-One field, never separate start and end dates. Presets on the left, two months on the right.
+Three pickers, all in `lib/period.js`. Open `date-picker.html` to see and try them.
+
+| Picker | Use it for | Made with |
+|---|---|---|
+| Date range | Filters on lists and reports. One field, never a start date and an end date. | `PERIOD.field`, `PERIOD.mount` |
+| One day | A form, or a page that works on a single day | `DATE.field`, `DATE.mount` |
+| One day in a table cell | Dates typed row after row, such as expiry dates | `DATE.cell`, `DATE.mount` |
 
 ```js
 const pops = document.getElementById("pops");         // an empty div at the end of the body
-const s = { start: new Date(2026, 11, 14), end: new Date(2026, 11, 21) };
+const today = new Date();
+
+const s = { start, end };
 holder.innerHTML = PERIOD.field("period", "Date");    // the field, 288px wide
-const p = PERIOD.mount({ id: "period", pops, today: new Date(2026, 11, 21), max: 90,
-  get: () => s, set: (start, end) => { s.start = start; s.end = end; p.update(); } });
+const p = PERIOD.mount({ id: "period", pops, today, max: 90, last: today,
+  get: () => s, set: (a, b) => { s.start = a; s.end = b; p.update(); } });
+
+let day = null;
+form.innerHTML = DATE.field("due", "Delivery date");  // 176px wide. In a cell: DATE.cell("exp-1", "expiry date for Paneer")
+const d = DATE.mount({ id: "due", pops, today, first: today, note: "", optional: false,
+  get: () => day, set: x => { day = x; } });          // x is null when the date is cleared
 TBL.icons();
 ```
 
-- Presets: Today, Yesterday, Last 7 days, Last 30 days, This month, Last month.
-- Pick a start day, then an end day. Days that would make the range longer than `max` grey out.
-- "Last 7 days" means today and the 7 days before it, the same as the live product.
-- Future days can be picked. Block them yourself if you need to.
+- **Your page keeps the date.** The picker asks for it with `get` and hands back a new one with `set`. Call `update()` after you change the date yourself.
+- **Limits:** `first` and `last` are the earliest and latest day. `max` is the longest range, in days. Days outside go grey, so there's no error message afterwards. On a list filter, set `last` to today.
+- **Say why** with `note` when most of the calendar is grey: "Closing stock is for past days only."
+- **Quick picks** in the range: Today, Yesterday, Last 7 days, Last 30 days, This month, Last month. "Last 7 days" means today and the 7 days before it, the same as the live product.
+- **Picking applies at once** and closes the calendar. No Apply button.
+- **In a cell** the user can type or pick. Typed dates are day first: 4 Jan 2027, 4 jan 27, 04/01/2027 and 4-1-27 all work, and are then written as 4 Jan 2027. A wrong date shows a hint under the field.
+- **Optional dates** (`optional: true`) can be cleared. A filter's range never can.
+- **Write dates** as 4 Jan 2027, with the month as a word.
+- **Keys:** arrows move by day and week, Page Up and Page Down by month (with Shift, by year), Home and End to the ends of the week. Enter picks. Esc closes and goes back to the field.
+- If a new date would wipe values the user has typed, ask first with the dialog.
+- Never use the browser's own date input. There's no time or month picker yet; ask before making one.
 
 ### Stat card and tooltip
 
@@ -311,4 +332,4 @@ TBL.icons();
 - There's no red button for delete. Dialogs use the black one.
 - Button corners are 6px.
 - What a greyed row (`is-muted`) should mean.
-- Menus don't take arrow keys, and the dialog doesn't keep keyboard focus inside it.
+- Menus don't take arrow keys (the calendars do), and the dialog doesn't keep keyboard focus inside it.

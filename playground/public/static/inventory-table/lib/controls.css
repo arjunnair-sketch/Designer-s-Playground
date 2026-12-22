@@ -304,3 +304,26 @@ button.stat:focus-visible { box-shadow: var(--focus-ring); }
 .range__day.is-end:not(.is-start) { border-radius: 0 var(--r-6) var(--r-6) 0; }
 .range__day:disabled { color: var(--n-300); cursor: not-allowed; background: none; }
 .range__note { margin-top: var(--s-12); padding-top: var(--s-12); border-top: 1px solid var(--line-soft); font-size: var(--fs-12); line-height: 18px; color: var(--text-2); }
+
+/* ---------------- Date pickers: one-day field, limits and errors (22 Dec) ----------------
+   The one-day calendar is .cal above; the range calendar is .range above. Behaviour: lib/period.js. */
+.date { width: 176px; }
+.date .ctl { width: 100%; }
+.period .ctl[aria-expanded="true"], .date .ctl[aria-expanded="true"] { border-color: var(--n-800); }
+.ctl:disabled { background: var(--n-50); border-color: var(--n-100); color: var(--text-3); cursor: not-allowed; }
+.ctl:disabled .icon, .ctl:disabled .period__dates { color: var(--text-3); }
+.ctl.is-error { background: var(--err-bg); border-color: var(--err-fg); }
+.ctl.is-error .icon:not(.ctl__chev) { color: var(--err-fg); }
+.cal__note { display: flex; align-items: baseline; gap: var(--s-12); }
+.cal__clear { all: unset; cursor: pointer; margin-left: auto; color: var(--accent); font-weight: var(--fw-medium); white-space: nowrap; border-radius: var(--r-4); }
+.cal__clear:hover { text-decoration: underline; text-underline-offset: 2px; }
+.cal__clear:focus-visible { box-shadow: var(--focus-ring); }
+.cal__day[aria-pressed="true"].is-today { box-shadow: none; }
+.cal__day[aria-pressed="true"]:focus-visible, .cal__day.is-today:focus-visible, .range__day.is-today:focus-visible, .range__day.is-start:focus-visible, .range__day.is-end:focus-visible { box-shadow: var(--focus-ring); }
+.cal__day:focus-visible, .range__day:focus-visible { position: relative; z-index: 1; }   /* the ring sits above the next day */
+.range__presets .pop__item:disabled { color: var(--n-300); cursor: not-allowed; background: none; }
+/* calendar button inside a table-cell field */
+.cell-field__btn { all: unset; cursor: pointer; flex: none; width: 24px; height: 24px; margin-right: -4px; border-radius: var(--r-4); display: inline-grid; place-items: center; }
+.cell-field__btn:hover { background: var(--n-75); }
+.cell-field__btn:focus-visible { box-shadow: var(--focus-ring); }
+.cell-field input:disabled ~ .cell-field__btn { pointer-events: none; }

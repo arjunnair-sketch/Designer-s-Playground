@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Date picker · new library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<link rel="stylesheet" href="lib/tokens.css">
+<link rel="stylesheet" href="lib/controls.css">
+<link rel="stylesheet" href="lib/table.css">
+<style>
+  body { margin: 0; font-family: var(--font); color: var(--text); background: var(--surface-quiet); -webkit-font-smoothing: antialiased; }
+  .doc { max-width: 1480px; margin: 0 auto; padding: 40px 40px 120px; }
+  .doc-top { padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+  .doc-kicker { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+  .doc-title { margin: 6px 0 4px; font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -.01em; }
+  .doc-lead { margin: 0; font-size: 14px; line-height: 22px; color: var(--text-2); max-width: 760px; }
+  .doc-nav { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 4px; padding: 10px 0; margin-bottom: 8px; background: var(--surface-quiet); border-bottom: 1px solid var(--line-soft); }
+  .doc-nav a { font-size: 13px; color: var(--text-2); text-decoration: none; padding: 6px 10px; border-radius: 6px; }
+  .doc-nav a:hover { background: var(--n-75); color: var(--text); }
+  .doc-nav a:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+  .sec { padding-top: 40px; scroll-margin-top: 56px; }
+  .sec h2 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; }
+  .sec > p { margin: 4px 0 16px; font-size: 13px; line-height: 20px; color: var(--text-2); max-width: 820px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px; min-width: 0; }
+  .card h3 { margin: 0 0 2px; font-size: 14px; line-height: 20px; font-weight: 600; }
+  .card p { margin: 0 0 16px; font-size: 13px; line-height: 20px; color: var(--text-2); }
+  .measure { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 16px; }
+  .measure span { font-size: 11px; font-weight: 500; color: var(--accent); background: var(--accent-tint); border-radius: 4px; padding: 2px 6px; }
+  .rules { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; }
+  .rule { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; font-size: 12px; line-height: 18px; color: var(--text-2); }
+  .rule b { display: block; color: var(--text); font-size: 13px; margin-bottom: 4px; }
+
+  /* the calendars shown open, in the page */
+  .pickers { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: stretch; }
+  .open { margin-top: 6px; }
+  .open .pop { position: static !important; animation: none; width: max-content; }
+  .specimen { pointer-events: none; }
+
+  /* spec tables */
+  .spec .td, .spec .lbl { white-space: normal; }
+  .spec .lbl { padding: 8px 16px; background: var(--surface-quiet); border-bottom: 1px solid var(--line-soft); border-right: 1px solid var(--line-soft); vertical-align: middle; }
+  .spec tr:last-child > .lbl { border-bottom: 0; }
+  .spec .lbl b { display: block; font-size: 13px; font-weight: 600; line-height: 18px; }
+  .spec .lbl span { display: block; font-size: 11px; line-height: 16px; color: var(--text-2); }
+  .spec .th { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); }
+  .spec tbody tr:hover > .td { background: var(--surface); }
+  .spec .na { color: var(--text-3); font-size: 12px; line-height: 16px; }
+  .spec .say { font-size: 13px; line-height: 19px; color: var(--text-2); }
+  .spec .cell-hint { white-space: normal; }
+  .day-demo { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 36px; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; align-items: start; }
+  .limits { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; }
+  .limits .period { width: 100%; }
+  .key { display: inline-block; min-width: 24px; padding: 0 7px; margin-right: 4px; border: 1px solid var(--line); border-radius: 4px; background: var(--n-25); font-size: 12px; line-height: 20px; font-weight: 500; text-align: center; white-space: nowrap; }
+  .no { color: var(--text-3); text-decoration: line-through; }
+  pre { margin: 0; padding: 16px; overflow: auto; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font: 12px/20px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text); }
+  pre i { font-style: normal; color: var(--text-2); }
+  .cap { margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); }
+  @media (max-width: 1180px) { .pickers, .two { grid-template-columns: minmax(0, 1fr); } .rules, .limits { grid-template-columns: repeat(2, minmax(0,1fr)); } .card { overflow-x: auto; } }
+</style>
+</head>
+<body>
+<div class="doc">
+
+  <header class="doc-top">
+    <div class="doc-kicker">New component library · Date picker</div>
+    <h1 class="doc-title">Date picker</h1>
+    <p class="doc-lead">Three ways to pick a date: a range for filters, one day for forms, and one day inside a table cell. They share one calendar style, one way of writing dates and the same keys. Days that aren’t allowed are greyed out, so nobody picks a wrong date and reads an error after.</p>
+  </header>
+
+  <nav class="doc-nav" aria-label="Sections">
+    <a href="#pickers">Range and one day</a>
+    <a href="#table">In a table</a>
+    <a href="#fields">Field states</a>
+    <a href="#days">Day states</a>
+    <a href="#presets">Quick picks</a>
+    <a href="#limits">Limits</a>
+    <a href="#writing">Writing dates</a>
+    <a href="#keys">Keyboard</a>
+    <a href="#rules">Rules</a>
+    <a href="#code">Use it</a>
+  </nav>
+
+  <!-- ============ PICKERS ============ -->
+  <section class="sec" id="pickers">
+    <h2>Range and one day</h2>
+    <p>Shown open here so you can see them. Pick days in either calendar and the field above it follows. In a page they open under the field when you click it.</p>
+    <div class="pickers">
+      <div class="card">
+        <h3>Date range</h3>
+        <p>For filters on lists and reports. One field with quick picks, instead of a start date and an end date.</p>
+        <div class="specimen" id="spec-range"></div>
+        <div class="open" id="open-range"></div>
+        <div class="measure"><span>field 288 × 40</span><span>quick picks 148</span><span>month 252</span><span>day 36 × 34</span><span>gap between months 24</span></div>
+      </div>
+      <div class="card">
+        <h3>One day</h3>
+        <p>For a form or a page that works on a single day, such as closing stock.</p>
+        <div class="specimen" id="spec-day"></div>
+        <div class="open" id="open-day"></div>
+        <div class="measure"><span>field 176 × 40</span><span>calendar 268</span><span>day height 32</span><span>always 6 weeks, so it never changes height</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TABLE ============ -->
+  <section class="sec" id="table">
+    <h2>In a table</h2>
+    <p>For dates typed row after row, such as expiry dates. Type a date, or click to pick one. Try it: type 4/1/27 and press Enter, clear a date, or type a day that has passed.</p>
+    <div class="tbl-frame"><div class="tbl-scroll"><table class="tbl" aria-label="Expiry dates">
+      <thead><tr><th class="th">Item</th><th class="th is-num">Qty</th><th class="th" style="width:240px">Expiry date</th><th class="th">What this row shows</th></tr></thead>
+      <tbody id="cells"></tbody>
+    </table></div></div>
+    <div class="measure"><span>field 32, 28 in compact</span><span>calendar button 24</span><span>hint under the field</span></div>
+  </section>
+
+  <!-- ============ FIELD STATES ============ -->
+  <section class="sec" id="fields">
+    <h2>Field states</h2>
+    <p>A field with a date has a stronger border and a semibold value. An empty one stays grey.</p>
+    <div class="tbl-frame spec"><div class="tbl-scroll"><table class="tbl" id="m-fields"></table></div></div>
+  </section>
+
+  <!-- ============ DAY STATES ============ -->
+  <section class="sec" id="days">
+    <h2>Day states</h2>
+    <p>Black is the day you picked. A tint joins the days of a range. A thin outline is today.</p>
+    <div class="tbl-frame spec"><div class="tbl-scroll"><table class="tbl" id="m-days"></table></div></div>
+  </section>
+
+  <!-- ============ QUICK PICKS ============ -->
+  <section class="sec" id="presets">
+    <h2>Quick picks</h2>
+    <p>Six picks on the left of the range calendar. One click applies the range and closes it. When the dates match a quick pick, the field shows its name first and the dates after it. This is what each one gives on <span id="today-text"></span>.</p>
+    <div class="tbl-frame spec"><div class="tbl-scroll"><table class="tbl" id="m-presets"></table></div></div>
+  </section>
+
+  <!-- ============ LIMITS ============ -->
+  <section class="sec" id="limits">
+    <h2>Limits</h2>
+    <p>Set the earliest and latest day, or the longest range. Days outside go grey and the arrows stop at the last month that has a day to pick. These open for real; try each one.</p>
+    <div class="limits">
+      <div class="card"><h3>Up to 90 days, no future days</h3><p>Pick a start day and watch the far days go grey.</p><div id="lim-range"></div></div>
+      <div class="card"><h3>Past days only</h3><p>A line under the calendar says why today is grey.</p><div id="lim-past"></div></div>
+      <div class="card"><h3>From today on</h3><p>For a delivery date.</p><div id="lim-future"></div></div>
+      <div class="card"><h3>Optional</h3><p>Shows “Clear date” once a date is set.</p><div id="lim-optional"></div></div>
+    </div>
+  </section>
+
+  <!-- ============ WRITING DATES ============ -->
+  <section class="sec" id="writing">
+    <h2>Writing dates</h2>
+    <p>Day, short month, year. The month is always a word, so nobody has to guess whether 4/1 is January or April.</p>
+    <div class="tbl-frame spec"><div class="tbl-scroll"><table class="tbl">
+      <thead><tr><th class="th" style="width:260px">Where</th><th class="th">Write</th><th class="th">Not</th></tr></thead>
+      <tbody>
+        <tr><td class="lbl"><b>One day</b></td><td class="td">4 Jan 2027</td><td class="td"><span class="no">04/01/2027</span></td></tr>
+        <tr><td class="lbl"><b>Range in the field</b><span>this year: the year is left out</span></td><td class="td">14 Dec – 21 Dec</td><td class="td"><span class="no">14-Dec-2026 to 21-Dec-2026</span></td></tr>
+        <tr><td class="lbl"><b>Range across two years</b></td><td class="td">28 Dec 2026 – 4 Jan 2027</td><td class="td"><span class="no">28 Dec – 4 Jan</span></td></tr>
+        <tr><td class="lbl"><b>Hover on the range field</b><span>always with the year</span></td><td class="td">14 Dec – 21 Dec 2026</td><td class="td"></td></tr>
+        <tr><td class="lbl"><b>Date with a time</b><span>in a table</span></td><td class="td"><div class="cell__stack"><span class="cell__text">21 Dec 2026</span><span class="cell__sub">10:24 AM</span></div></td><td class="td"><span class="no">21-Dec-2026 10:24:46</span></td></tr>
+        <tr><td class="lbl"><b>Typed by the user</b><span>day first, any of these, then tidied up</span></td><td class="td">4 Jan 2027 · 4 jan 27 · 04/01/2027 · 4-1-27</td><td class="td"></td></tr>
+      </tbody>
+    </table></div></div>
+  </section>
+
+  <!-- ============ KEYBOARD ============ -->
+  <section class="sec" id="keys">
+    <h2>Keyboard</h2>
+    <p>The same keys work in both calendars. Opening one puts you on the picked day, and closing it takes you back to the field.</p>
+    <div class="tbl-frame spec"><div class="tbl-scroll"><table class="tbl"><thead><tr><th class="th" style="width:340px">Key</th><th class="th">What it does</th></tr></thead><tbody id="m-keys"></tbody></table></div></div>
+  </section>
+
+  <!-- ============ RULES ============ -->
+  <section class="sec" id="rules">
+    <h2>Rules</h2>
+    <p>What stays the same wherever a date is picked.</p>
+    <div class="rules">
+      <div class="rule"><b>One field for a range</b>Never two fields for start and end. The label is one word: “Date”.</div>
+      <div class="rule"><b>Grey out, don’t warn</b>If a day can’t be used, grey it before the click. No “Date range must be between 90 days” afterwards.</div>
+      <div class="rule"><b>Say why</b>When most of the calendar is grey, add one short line under it: “Closing stock is for past days only.”</div>
+      <div class="rule"><b>Applies at once</b>Picking a day or a quick pick applies it and closes the calendar. No Apply or Load button.</div>
+      <div class="rule"><b>A filter always has a range</b>It opens on “Last 7 days”. It’s never empty, and Clear filters leaves it alone.</div>
+      <div class="rule"><b>Check before losing work</b>If a new date would wipe values the user has typed, ask first with the confirm dialog.</div>
+      <div class="rule"><b>Never the browser’s own picker</b>It looks different in every browser. Use these.</div>
+      <div class="rule"><b>Not here yet</b>There’s no time picker and no month picker. Ask before making one.</div>
+    </div>
+  </section>
+
+  <!-- ============ CODE ============ -->
+  <section class="sec" id="code">
+    <h2>Use it</h2>
+    <p>Load <code>lib/tokens.css</code>, <code>lib/controls.css</code>, <code>lib/table.css</code>, <code>lib/table.js</code> and <code>lib/period.js</code>, with an empty <code>&lt;div id="pops"&gt;</code> at the end of the body. Your page keeps the date; the picker asks for it with <code>get</code> and hands back a new one with <code>set</code>.</p>
+    <div class="two">
+      <div><p class="cap">Date range</p><pre id="code-range"></pre></div>
+      <div><p class="cap">One day, in a form or a table cell</p><pre id="code-day"></pre></div>
+    </div>
+  </section>
+</div>
+<div id="pops"></div>
+
+<script src="lib/table.js"></script>
+<script src="lib/period.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const I = (n, c = "") => `<i data-lucide="${n}" class="icon ${c}"></i>`;
+  const TODAY = new Date(2026, 11, 21), D = (y, m, d) => new Date(y, m - 1, d);
+  const pops = $("pops");
+  $("today-text").textContent = DATE.text(TODAY);
+
+  /* ---------- the two calendars, open in the page ----------
+     The real pickers, drawn into the card and left open. The field above is only for show. */
+  function showOpen(kind, id, host, spec, opts) {
+    spec.innerHTML = kind.field(id, "Date");
+    const trg = $(`f-${id}`);
+    trg.tabIndex = -1; trg.setAttribute("aria-expanded", "true"); trg.removeAttribute("data-pop"); spec.setAttribute("aria-hidden", "true");
+    const p = kind.mount(Object.assign({ id, pops: host, today: TODAY }, opts(() => { p.update(); redraw(); })));
+    const pop = $(`pop-${id}`), redraw = () => trg.dispatchEvent(new MouseEvent("click", { bubbles: false }));
+    redraw();
+    setTimeout(() => { pop.hidden = false; }, 20);   // after the picker's own focus step, so the page doesn't jump on load
+  }
+  const range = { start: D(2026, 12, 14), end: TODAY };
+  showOpen(PERIOD, "open-r", $("open-range"), $("spec-range"), done => ({ max: 90, last: TODAY, get: () => range, set: (a, b) => { range.start = a; range.end = b; done(); } }));
+  let one = D(2026, 12, 18);
+  showOpen(DATE, "open-d", $("open-day"), $("spec-day"), done => ({ last: D(2026, 12, 20), note: "Closing stock is for past days only.", get: () => one, set: d => { one = d; done(); } }));
+
+  /* ---------- in a table: live cells ---------- */
+  const ROWS = [
+    ["Paneer", "RM-0112", "12.000 kg", D(2027, 1, 4), "A date is set"],
+    ["Paper bag · medium", "PK-0011", "500", null, "Empty is fine: this one doesn’t expire"],
+    ["Toned milk", "RM-0087", "40.000 L", null, "A date that has passed", "18 Dec 2026"],
+    ["Butter", "RM-0131", "6.000 kg", D(2027, 1, 15), "Disabled: the bill is locked", null, true],
+  ];
+  $("cells").innerHTML = ROWS.map(([name, code, qty, , say], i) => `<tr><td class="td"><div class="cell__stack"><span class="cell__text cell__title">${name}</span><span class="cell__sub">${code}</span></div></td><td class="td is-num">${qty}</td><td class="td" style="height:auto">${DATE.cell(`exp-${i}`, `expiry date for ${name}`)}</td><td class="td"><span class="cell__sub" style="font-size:13px">${say}</span></td></tr>`).join("");
+  ROWS.forEach((r, i) => {
+    DATE.mount({ id: `exp-${i}`, pops, today: TODAY, first: TODAY, optional: true, get: () => r[3], set: d => { r[3] = d; } });
+    const f = $(`f-exp-${i}`);
+    if (r[5]) { f.value = r[5]; f.dispatchEvent(new Event("change")); }
+    if (r[6]) { f.disabled = true; $(`b-exp-${i}`).disabled = true; f.closest(".cell-field").classList.add("is-disabled"); }
+  });
+
+  /* ---------- field states ---------- */
+  const val = (a, b = "") => `<span class="ctl__value">${a}${b ? `<span class="period__dates">${b}</span>` : ""}</span>`;
+  const ctl = (w, cls, value, more = "") => `<div class="field ${w}"><button type="button" class="ctl ${cls}" tabindex="-1" ${more}>${I("calendar")}${value}${I("chevron-down", "ctl__chev")}</button></div>`;
+  const cell = (cls, value, off = "") => `<div class="cell-field is-date ${cls}" style="width:168px"><input placeholder="DD Mon YYYY" value="${value}" tabindex="-1" aria-label="Date" ${off}><span class="cell-field__btn">${I("calendar")}</span></div>`;
+  const hint = t => `<span class="cell-hint">${t}</span>`, na = t => `<span class="na">${t}</span>`;
+  const HOVER = 'style="border-color:var(--n-600)"', HOVER0 = 'style="border-color:var(--line-strong)"', RING = 'style="box-shadow:var(--focus-ring)"', last7 = val("Last 7 days", "14 Dec – 21 Dec");
+  const F = [   // [state, note, date range, one day, table cell]
+    ["Empty", "", na("Always has a range"), ctl("date", "", val("Pick a date")), cell("", "")],
+    ["Hover", "", ctl("period", "is-set", last7, HOVER), ctl("date", "", val("Pick a date"), HOVER0), cell("is-hover", "")],
+    ["Keyboard focus", "", ctl("period", "is-set", last7, RING), ctl("date", "", val("Pick a date"), RING), cell("is-focus", "")],
+    ["Open", "the calendar is showing", ctl("period", "is-set", last7, 'aria-expanded="true"'), ctl("date", "is-set", val("18 Dec 2026"), 'aria-expanded="true"'), cell("is-focus", "4 Jan 2027")],
+    ["Set · a quick pick", "name first, then the dates", ctl("period", "is-set", last7), na("n/a"), na("n/a")],
+    ["Set", "any other date", ctl("period", "is-set", val("1 Dec – 10 Dec")), ctl("date", "is-set", val("18 Dec 2026")), cell("", "4 Jan 2027")],
+    ["Error", "the hint says what to do", na("Can’t happen: wrong days are grey"), ctl("date", "is-error", val("Pick a date")) + hint("Pick a delivery date"), cell("is-error", "31 Feb 2027") + hint("Use a date like 21 Dec 2026")],
+    ["Disabled", "", ctl("period", "", last7, "disabled"), ctl("date", "", val("18 Dec 2026"), "disabled"), cell("is-disabled", "4 Jan 2027", "disabled")],
+  ];
+  $("m-fields").innerHTML = `<thead><tr><th class="th" style="width:220px">State</th><th class="th" style="width:360px">Date range</th><th class="th" style="width:280px">One day</th><th class="th">Table cell</th></tr></thead><tbody>${F.map(([n, note, ...c]) => `<tr><td class="lbl"><b>${n}</b>${note ? `<span>${note}</span>` : ""}</td>${c.map(x => `<td class="td" style="height:auto;padding-top:12px;padding-bottom:12px">${x}</td>`).join("")}</tr>`).join("")}</tbody>`;
+
+  /* ---------- day states ---------- */
+  const d1 = (n, cls = "", more = "") => `<span class="day-demo"><button type="button" class="cal__day ${cls}" tabindex="-1" ${more}>${n}</button></span>`;
+  const dr = (...days) => `<span class="day-demo">${days.map(([n, cls = "", more = ""]) => `<button type="button" class="range__day ${cls}" tabindex="-1" ${more}>${n}</button>`).join("")}</span>`;
+  const TINT = 'style="background:var(--n-75)"', PICKED = 'aria-pressed="true"';
+  $("m-days").innerHTML = `<thead><tr><th class="th" style="width:220px">State</th><th class="th" style="width:160px">One day</th><th class="th" style="width:260px">Range</th><th class="th">What it means</th></tr></thead><tbody>${[
+    ["Default", d1(15), dr([15]), "Can be picked"],
+    ["Hover", d1(15, "", TINT), dr([15, "", TINT]), "The mouse is on it"],
+    ["Keyboard focus", d1(15, "", RING), dr([15, "", RING]), "The arrow keys are on it"],
+    ["Today", d1(21, "is-today"), dr([21, "is-today"]), "A thin outline. The day you picked is always stronger than today."],
+    ["Picked", d1(18, "", PICKED), dr([18, "is-start is-end"]), "One day. On the range calendar, the same day twice."],
+    ["Range", "", dr([14, "is-start"], [15, "is-in"], [16, "is-in"], [17, "is-in"], [18, "is-end"]), "Both ends are black. The days between are tinted and joined up."],
+    ["Not allowed", d1(24, "", "disabled"), dr([24, "", "disabled"]), "Outside the limits, or too far from the start day. Can’t be clicked or reached with the keys."],
+    ["Other month", d1(2, "is-out"), "", "Fills the first and last week of the one-day calendar. Can be picked. The range calendar leaves these blank, because it shows two months."],
+  ].map(([n, a, b, t]) => `<tr><td class="lbl"><b>${n}</b></td><td class="td">${a || na("n/a")}</td><td class="td">${b || na("n/a")}</td><td class="td"><span class="say">${t}</span></td></tr>`).join("")}</tbody>`;
+
+  /* ---------- quick picks, worked out by the picker itself ---------- */
+  const SAY = { "Last 7 days": "Today and the 7 days before it, the same as the live lists. The usual starting range.", "Last 30 days": "Today and the 30 days before it.", "This month": "From the 1st up to today.", "Last month": "The whole month before this one." };
+  $("m-presets").innerHTML = `<thead><tr><th class="th" style="width:220px">Quick pick</th><th class="th" style="width:260px">Dates</th><th class="th is-num" style="width:110px">Days</th><th class="th">Note</th></tr></thead><tbody>${PERIOD.presets(TODAY).map(([n, a, b]) => `<tr><td class="lbl"><b>${n}</b></td><td class="td">${PERIOD.dates(a, b)}</td><td class="td is-num">${Math.round((b - a) / 864e5) + 1}</td><td class="td"><span class="say">${SAY[n] || ""}</span></td></tr>`).join("")}</tbody>`;
+
+  /* ---------- limits: real popovers ---------- */
+  const lim = { start: D(2026, 12, 1), end: D(2026, 12, 10) };
+  $("lim-range").innerHTML = PERIOD.field("lim-r", "Date");
+  const pr = PERIOD.mount({ id: "lim-r", pops, today: TODAY, max: 90, last: TODAY, get: () => lim, set: (a, b) => { lim.start = a; lim.end = b; pr.update(); } });
+  [["lim-past", "Closing date", D(2026, 12, 20), { last: D(2026, 12, 20), note: "Closing stock is for past days only." }],
+   ["lim-future", "Delivery date", null, { first: TODAY }],
+   ["lim-optional", "Expiry date", D(2027, 1, 15), { optional: true }]].forEach(([id, label, start, opts]) => {
+    let v = start;
+    $(id).innerHTML = DATE.field(`${id}-f`, label);
+    DATE.mount(Object.assign({ id: `${id}-f`, pops, today: TODAY, get: () => v, set: d => { v = d; } }, opts));
+  });
+
+  /* ---------- keyboard ---------- */
+  $("m-keys").innerHTML = [
+    [["Enter", "Space"], "On the field, opens the calendar. On a day, picks it."],
+    [["←", "→"], "One day back or forward"],
+    [["↑", "↓"], "One week back or forward. In a table cell, ↓ moves from the text into the calendar."],
+    [["Page Up", "Page Down"], "One month back or forward. Hold Shift for a year."],
+    [["Home", "End"], "First or last day of the week"],
+    [["Esc"], "Closes without changing the date"],
+  ].map(([k, t]) => `<tr><td class="td">${k.map(x => `<span class="key">${x}</span>`).join("")}</td><td class="td"><span class="say">${t}</span></td></tr>`).join("");
+
+  /* ---------- code ---------- */
+  const code = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/(\/\/.*)$/gm, "<i>$1</i>");
+  $("code-range").innerHTML = code(`const s = { start, end };
+holder.innerHTML = PERIOD.field("period", "Date");
+const period = PERIOD.mount({
+  id: "period", pops, today,
+  max: 90,                 // longest range, in days
+  last: today,             // no future days
+  get: () => s,
+  set: (start, end) => {
+    s.start = start; s.end = end;
+    render();              // your page
+  },
+});
+TBL.icons();
+// in render():
+period.update();`);
+  $("code-day").innerHTML = code(`let day = null;
+holder.innerHTML = DATE.field("due", "Delivery date");
+// in a table cell: DATE.cell("exp-1", "expiry date for Paneer")
+const due = DATE.mount({
+  id: "due", pops, today,
+  first: today,            // earliest day; "last" is the latest
+  note: "",                // one line under the calendar
+  optional: false,         // true lets the date be cleared
+  get: () => day,
+  set: d => { day = d; },  // null when cleared
+});
+TBL.icons();
+// after you change the date yourself:
+due.update();`);
+
+  TBL.icons();
+})();
+</script>
+</body>
+</html>
