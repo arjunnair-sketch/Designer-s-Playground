@@ -294,7 +294,7 @@ body:has(agentation-toolbar) .aiw{bottom:84px}
 .cchb .ttl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cchb .qcur{font-weight:500;color:var(--text-brand)}
 .cchb .chev{font-size:20px;color:var(--text-secondary)}
-.qsman{width:100%;height:44px;margin-top:4px}
+.qsman{height:44px;margin:5px 12px 8px}
 .qsman .ms{font-size:18px}
 .qsempty{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 16px;border:1.5px dashed var(--border-primary);border-radius:var(--r-md);background:var(--surface-primary);text-align:left;cursor:pointer;transition:border-color .12s,background-color .12s}
 .qsempty:hover{border-color:var(--border-strong);background:var(--surface-secondary)}
@@ -527,6 +527,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
 .offb>div>.ms{width:32px;font-size:24px;text-align:center;color:var(--text-secondary);flex:none}
 .offb .tx{min-width:0;font:500 14px/22px var(--font);color:var(--text-primary)}
 .offb small{display:block;font:400 12px/20px var(--font);color:var(--text-secondary);overflow-wrap:anywhere}
+.offb+.dsec,.offb+.note+.dsec{border-top:0}
 .offq{flex-wrap:wrap;gap:0 12px}
 .offq .r{font:400 14px/22px var(--font);color:var(--text-secondary)}
 .offq .r.er{color:var(--text-error)}
@@ -574,7 +575,14 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
 .offv{display:flex;flex-wrap:wrap;gap:8px}
 .offv label{min-height:44px;padding:0 14px 0 12px;display:inline-flex;align-items:center;gap:10px;border:1px solid var(--border-primary);border-radius:var(--r-md);font:500 14px/22px var(--font);cursor:pointer}
 .offv label:hover{background:var(--hover)}
+.offv label.was{background:var(--surface-secondary);color:var(--text-secondary);cursor:default}
+.offv label.was .ck{cursor:default}
+.offv small{font:400 12px/20px var(--font);color:var(--text-secondary)}
 .offh{margin-top:8px;font:400 12px/20px var(--font);color:var(--text-secondary)}
+.offd .cnt{font:400 12px/20px var(--font);color:var(--text-secondary)}
+.offs{flex:none;padding:12px 20px;border-top:1px solid var(--border-primary);background:var(--surface-secondary);font:400 14px/22px var(--font);color:var(--text-primary);overflow-wrap:anywhere}
+.offs b{font-weight:600}
+.offs .er{color:var(--text-error)}
 .pop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:560px;max-width:calc(100vw - 32px);max-height:calc(100vh - 48px);overflow:auto;background:var(--surface-primary);border:1px solid #e6e6e6;border-radius:var(--r-md);box-shadow:var(--elevation-3);z-index:61;display:flex;flex-direction:column;gap:24px;padding:16px 0;animation:pop .16s ease-out}
 .pop.sc{z-index:60}
 @keyframes pop{from{opacity:0;transform:translate(-50%,-48%) scale(.98)}}
@@ -1453,7 +1461,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
             const n = vis ? (vis.vrows ? vis.vrows.length : vis.items.length) : 0;
             const ctrl = cc.items.filter(i => !i.auto);
             const st = ctrl.length && ctrl.every(i => summary(i).k === 'on') ? 'on' : ctrl.length && ctrl.every(i => summary(i).k === 'off') ? 'off' : '';
-            return `<div class="ri ${(!vis || !n) && !isQ ? 'dim' : ''}"><button class="rn ${S.activeCat === cc.key && !isQ ? 'cur' : ''}" data-cat="${cc.key}" ${isQ ? 'disabled' : ''}><span class="nm">${esc(cc.name)}</span></button>${cc.sched ? `<button class="schi" type="button" data-sched="${esc(cc.name)}" ${cc === list.find(x => x.sched) ? 'data-n="20"' : ''} aria-label="Time schedule for ${esc(cc.name)}, ${sn.on ? 'showing now' : 'hidden now'}" data-tip="<b>Time schedule</b>${sn.on ? 'Showing now' : 'Hidden now'}">${ic('schedule')}</button>` : ''}${isQ ? '' : segHTML(st, `data-sec="${cc.key}"`, null, false, 'Turn the whole of ' + cc.name + ' off or on')}</div>`;
+            return `<div class="ri ${(!vis || !n) && !isQ ? 'dim' : ''}"><button class="rn ${S.activeCat === cc.key && !isQ ? 'cur' : ''}" data-cat="${cc.key}" ${isQ ? 'disabled' : ''}><span class="nm">${esc(cc.name)}</span></button>${cc.sched ? `<button class="schi" type="button" data-sched="${esc(cc.name)}" ${cc === list.find(x => x.sched) ? 'data-n="20"' : ''} aria-label="Time schedule for ${esc(cc.name)}, ${sn.on ? 'showing now' : 'scheduled time off now'}" data-tip="<b>Time schedule</b>${sn.on ? 'Showing now' : 'Scheduled time off'}">${ic('schedule')}</button>` : ''}${isQ ? '' : segHTML(st, `data-sec="${cc.key}"`, null, false, 'Turn the whole of ' + cc.name + ' off or on')}</div>`;
         }).join('')}</div></div>`;
         el.innerHTML = h;
     }
@@ -1501,7 +1509,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
                 par = base.filter(i => summary(i).k === 'partial').length;
                 shown = s.items.length;
             }
-            const sum = [`<span>${plural(total, isV ? 'variation' : noun)}</span>`, off ? `<span class="o">${ic('do_not_disturb_on', 'fill')}${off} off</span>` : '', par ? `<span class="w">${ic('contrast', 'fill')}${par} partly on</span>` : '', !off && !par ? `<span class="k">${ic('check_circle', 'fill')}All on</span>` : '', shown < total ? `<span class="g">${shown} shown</span>` : '', s.sched && !sn.on ? `<span class="g">${ic('schedule')}Hidden now</span>` : ''].join('');
+            const sum = [`<span>${plural(total, isV ? 'variation' : noun)}</span>`, off ? `<span class="o">${ic('do_not_disturb_on', 'fill')}${off} off</span>` : '', par ? `<span class="w">${ic('contrast', 'fill')}${par} partly on</span>` : '', !off && !par ? `<span class="k">${ic('check_circle', 'fill')}All on</span>` : '', shown < total ? `<span class="g">${shown} shown</span>` : '', s.sched && !sn.on ? `<span class="g">${ic('schedule')}Scheduled time off</span>` : ''].join('');
             const allSel = !isV && s.items.length && s.items.every(i => S.sel.has(i.id)), someSel = !isV && s.items.some(i => S.sel.has(i.id));
             const first = s === secs[0];
             h += `<section class="card ${noVar ? 'noVar' : ''}" id="sec-${s.key}" data-key="${s.key}">
@@ -1656,28 +1664,15 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
         return c.note ? 'Dine QR, District and Dineout' : c.name; if (c.id !== 'online')
         return t.label; const g = tabGroups().find(g => g.T.includes(t)); return g.T.length === 1 ? g.label : `${g.label} · ${t.store || t.label}`; }
     function itemAction(it, val) {
-        const T = scopeT().map(t => t.id);
-        if (val === 'off' && S.ch === 'online') {
+        if (val === 'off') {
             openOff({ items: [it] });
             return;
         }
-        if (val === 'off' && it.vars) {
-            confirmVariations(it, T);
-            return;
-        }
-        apply([it], null, T, val);
+        apply([it], null, scopeT().map(t => t.id), val);
     }
-    function confirmVariations(it, T) {
-        const c = ch();
-        const sel = new Set(it.vars.map((_, i) => i));
-        const where = T.length === 1 ? esc(oneName(T[0])) : `${T.length === c.T.length ? 'all ' : ''}${T.length} ${c.word}s`;
-        const p = popup({ icon: 'help', title: 'Turn off all variations?', body: `<p><b>${esc(it.name)}</b> has ${it.vars.length} variations. Turning off the item turns off all of them ${c.prep === 'in' ? 'in' : 'for'} ${where}.</p>
-    <div class="opts">${it.vars.map((vn, vi) => `<label class="opt"><input type="checkbox" class="ck" data-v="${vi}" checked><span class="nm">${esc(vn)}</span>${statusMini(it, vi)}</label>`).join('')}</div>
-    <p style="font-size:12px;line-height:20px">Untick a variation to keep it on.${T.length > 1 ? ` To choose ${c.word}s, open the item instead.` : ''}</p>`,
-            sec: 'Cancel', pri: `Turn off ${it.vars.length} variations`, onPri: () => { if (!sel.size)
-                return false; apply([it], [...sel].sort(), T, 'off'); } });
-        $$('[data-v]', p).forEach(cb => cb.addEventListener('change', () => { const vi = +cb.dataset.v; cb.checked ? sel.add(vi) : sel.delete(vi); const b = $('[data-pri]', p); b.disabled = !sel.size; b.textContent = sel.size === it.vars.length ? `Turn off ${it.vars.length} variations` : sel.size ? `Turn off ${[...sel].sort().map(i => it.vars[i]).join(', ')}` : 'Choose a variation'; }));
-    }
+    function offPool() { const c = ch(), sc = S.scope[c.id]; if (!sc)
+        return { T: c.T }; if (c.id !== 'online')
+        return { T: scopeT() }; const g = tabGroups().find(g => scopeT().every(t => g.T.includes(t))); return g ? { T: g.T, brand: g } : { T: scopeT() }; }
     function statusMini(it, vi, T = scopeT()) { let on = 0; for (const t of T)
         if (eff(cell(it, vi, t.id)) === 'on')
             on++; const k = on === T.length ? 'on' : on === 0 ? 'off' : 'partial'; return `<span class="chip k-${k}" style="height:26px;font-size:12px;padding:0 10px 0 6px">${ic(kinds[k][1], 'fill')}${kinds[k][0]}</span>`; }
@@ -1697,7 +1692,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
             toast(`Everything in ${s.name} is already ${val}`, '', null, 'info');
             return;
         }
-        if (val === 'off' && c.id === 'online') {
+        if (val === 'off' && (c.id === 'online' || offPool().T.length > 1)) {
             openOff({ items: base.filter(i => summary(i).k !== 'off'), title: `Turn off ${s.qs ? 'quick section' : S.mode === 'addons' ? 'group' : 'category'} “${s.name}”`, same: base.length - n });
             return;
         }
@@ -1711,7 +1706,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
         const T = tids || scopeT().map(t => t.id);
         const c = ch();
         const auto = items.filter(i => i.auto).length;
-        if (val === 'off' && c.id === 'online' && auto < items.length) {
+        if (val === 'off' && auto < items.length && (c.id === 'online' || !tids && offPool().T.length > 1)) {
             openOff({ items: items.filter(i => !i.auto), auto, bulk: true, tids });
             return;
         }
@@ -1891,7 +1886,8 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
         while ($('#toasts').children.length > 3)
             $('#toasts').lastChild.remove();
     }
-    function tgtGroups(c) { const T = c.T; if (c.id !== 'online')
+    function tgtGroups(c) { const T = c.T; if (c.brand)
+        return [{ key: c.brand.key, name: c.brand.label, T }]; if (c.id !== 'online')
         return [{ name: null, T }]; const g = {}; for (const t of T) {
         const k = ['zomato', 'swiggy'].includes(t.agg) ? t.agg : 'other';
         (g[k] = g[k] || []).push(t);
@@ -1906,8 +1902,8 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
     } return { k: on === n ? 'on' : on === 0 ? 'off' : 'partial', q }; }
     function tgtHTML(c, st, it) {
         const T = c.T, onl = c.id === 'online', vf = t => (st.f === 'all' || tgtState(it, t).k === st.f) && (!st.q || t.label.toLowerCase().includes(st.q.toLowerCase()));
-        return `<div class="dsearch"><label class="search">${ic('search')}<input data-tq placeholder="Search ${c.word}s" value="${esc(st.q)}" aria-label="Search ${c.word}s"></label></div>
-        <label class="lrow iall"><input type="checkbox" class="ck" data-tall ${st.t.size === T.length ? 'checked' : ''}>${onl ? `<span class="lg"><img class="ilogo" src="assets/agg-all.svg" alt=""></span>` : ''}<span class="nm">All ${c.word}s</span><span class="c2">${st.t.size} of ${T.length}</span></label>
+        return `${T.length > 8 ? `<div class="dsearch"><label class="search">${ic('search')}<input data-tq placeholder="Search ${c.word}s" value="${esc(st.q)}" aria-label="Search ${c.word}s"></label></div>` : ''}
+        ${c.brand ? '' : `<label class="lrow iall"><input type="checkbox" class="ck" data-tall ${st.t.size === T.length ? 'checked' : ''}>${onl ? `<span class="lg"><img class="ilogo" src="assets/agg-all.svg" alt=""></span>` : ''}<span class="nm">All ${c.word}s</span><span class="c2">${st.t.size} of ${T.length}</span></label>`}
         ${tgtGroups(c).map(g => {
             const gt = g.T.filter(vf);
             if (!gt.length)
@@ -1947,21 +1943,39 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
         return new Date(Date.now() + k * 3600000);
     }
     function openOff({ items, title, same = 0, auto = 0, bulk, vis, tids, every, onGo }) {
-        const c = CH.find(x => x.id === 'online'), noun = nounOf(), it = items[0], one = items.length === 1 && !title && !every;
-        const ask = !tids && !every && !S.scope.online;
+        const c = every ? CH.find(x => x.id === 'online') : ch(), timed = c.id === 'online', noun = nounOf(), it = items[0], one = items.length === 1 && !title && !every;
+        const pool = tids || every ? null : offPool(), pc = pool ? { ...c, ...pool } : c;
+        const askT = !!pool && pool.T.length > 1, askV = one && !!it.vars && !vis, two = timed && askT;
         const cust = new Date(Date.now() + 3600000);
         cust.setMinutes(Math.ceil(cust.getMinutes() / 30) * 30, 0, 0);
         const st = { k: '2', step: 1, at: cust, t: new Set(tids || (every ? [] : scopeT().map(t => t.id))), v: one && it.vars ? new Set(vis || it.vars.map((_, i) => i)) : null, f: 'all', q: '' };
         const it1 = one ? 'it' : 'they', n = every ? every.n : items.length;
         const name = title || (one ? `Turn off ${it.name}` : `Turn off ${plural(n, noun)}`);
+        const vOff = vi => { const L = st.t.size ? [...st.t] : pc.T.map(t => t.id); return L.every(t => eff(cell(it, vi, t)) === 'off'); };
+        const vOn = () => [...st.v].filter(vi => vis || !vOff(vi)).sort((a, b) => a - b);
+        const late = () => timed && st.k === 'custom' && st.at <= Date.now();
+        const same1 = () => one && !vis && st.t.size > 0 && !(st.v ? vOn() : [0]).some(vi => [...st.t].some(t => eff(cell(it, vi, t)) === 'on'));
+        const ready = () => !late() && (!st.v || st.v.size > 0) && !same1();
+        const spot = () => {
+            const k = st.t.size, m = pc.T.length;
+            if (k === 1)
+                return `${c.prep} ${esc(oneName([...st.t][0]))}`;
+            const g = c.id === 'online' && !pc.brand && tabGroups().find(g => g.T.length === k && g.T.every(t => st.t.has(t.id)));
+            if (g)
+                return `${c.prep} all ${k} ${esc(g.label)} stores`;
+            return `${c.prep} ${k === m ? `all ${m}` : `${k} of ${m}`} ${pc.brand ? `${esc(pc.brand.label)} store` : c.word}s`;
+        };
+        if (!timed && !askT && !askV && !tids) {
+            popup({ icon: 'do_not_disturb_on', title: `${name}?`, body: `<p>It turns off ${spot()}.</p>`, sec: 'Cancel', pri: 'Turn off', onPri: () => apply(items, null, [...st.t], 'off') });
+            return;
+        }
         const d = drawer('offd');
         d.setAttribute('aria-label', name);
-        const late = () => st.k === 'custom' && st.at <= Date.now();
-        const ready = () => !late() && (!st.v || st.v.size > 0);
         const place = () => {
             if (every)
                 return `<div><img class="ilogo" src="assets/agg-all.svg" alt=""><span class="tx"><b>Online, Offline, Dine QR and Takeaway</b></span></div>`;
-            const T = c.T.filter(t => st.t.has(t.id)), g = tabGroups().find(g => T.every(t => g.T.includes(t))), nm = t => t.store || t.label;
+            const T = c.T.filter(t => st.t.has(t.id));
+            const g = tabGroups().find(g => T.every(t => g.T.includes(t))), nm = t => t.store || t.label;
             if (g)
                 return `<div>${logoHTML(g.key)}<span class="tx">${esc(g.label)}${T.length === 1 && !T[0].store ? '' : `<small>${T.length === 1 ? '' : T.length === g.T.length ? `All ${T.length} stores: ` : `${T.length} of ${g.T.length} stores: `}${esc(T.map(nm).join(', '))}</small>`}</span></div>`;
             return `<div><img class="ilogo" src="assets/agg-all.svg" alt=""><span class="tx">${T.length === c.T.length ? 'All ' : ''}${plural(T.length, c.word)}${T.length <= 6 ? `<small>${esc(T.map(t => t.label).join(', '))}</small>` : ''}</span></div>`;
@@ -1969,22 +1983,35 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
         const what = () => one ? (vis && st.v ? `<div>${ic('restaurant')}<span class="tx">${esc(andList(vis.map(i => it.vars[i])))}</span></div>` : '')
             : `<div>${ic('restaurant')}<span class="tx">${plural(n, noun)}${every || items.some(i => i.vars) ? ', with all variations' : ''}${same ? `<small>${same} already off ${same === 1 ? 'stays as it is' : 'stay as they are'}.</small>` : ''}</span></div>`;
         const when = () => late() ? '<span class="r er" role="alert">This time has passed</span>' : `<span class="r" aria-live="polite">Back on ${fmtBack(backFor(st.k, st.at))}</span>`;
+        const sum = () => {
+            if (st.v && !st.v.size)
+                return 'Tick at least one variation.';
+            if (!st.t.size)
+                return `Tick at least one ${pc.brand ? 'store' : c.word}.`;
+            if (late())
+                return '<span class="er">The time you picked has passed. Go back and pick another.</span>';
+            if (same1())
+                return `Already off ${spot()}.`;
+            const vs = st.v ? vOn() : null, who = vs ? (vs.length === it.vars.length && vs.length > 2 ? `All ${vs.length} variations` : andList(vs.map(i => it.vars[i]))) : one ? it.name : plural(n, noun);
+            return `<b>${esc(who)}</b> ${vs ? (vs.length > 1 ? 'turn' : 'turns') : n > 1 ? 'turn' : 'turns'} off ${spot()}.${timed ? ` Back on ${fmtBack(backFor(st.k, st.at))}.` : ''}`;
+        };
+        const varsHTML = () => {
+            const L = it.vars.map((vn, vi) => ({ vn, vi, off: vOff(vi) })), can = L.filter(x => !x.off);
+            return `<div class="dsec"><h4>Which variations should turn off?</h4><div class="offv">${can.length > 2 ? `<label><input type="checkbox" class="ck" data-ova ${can.every(x => st.v.has(x.vi)) ? 'checked' : ''}>All variations</label>` : ''}${L.map(x => x.off ? `<label class="was"><input type="checkbox" class="ck" disabled>${esc(x.vn)}<small>Already off</small></label>` : `<label><input type="checkbox" class="ck" data-ov="${x.vi}" ${st.v.has(x.vi) ? 'checked' : ''}>${esc(x.vn)}</label>`).join('')}</div><p class="offh">${st.v.size ? 'Untick a variation to keep it on.' : 'Tick at least one variation.'}</p></div>`;
+        };
         function draw() {
             const y = $('.db', d) ? $('.db', d).scrollTop : 0, fi = $$('button,input', d).indexOf(document.activeElement);
-            const box = ask ? (one ? '' : what()) : what() + place();
-            const pick = `${box ? `<div class="offb">${box}</div>` : ''}
-      ${auto ? `<div class="note warn" style="margin-top:8px">${ic('inventory_2')}<span>${plural(auto, noun)} ${auto === 1 ? 'follows' : 'follow'} live inventory and won't change.</span></div>` : ''}
-      <div class="dsec" style="border-top:0"><h4 class="offq"><span id="offq">How long should ${it1} stay off?</span>${when()}</h4>
+            const last = !two || st.step === 2, box = st.step === 1 ? what() + (askT || !timed ? '' : place()) : '';
+            const note = auto && st.step === 1 ? `<div class="note warn" style="margin-top:8px">${ic('inventory_2')}<span>${plural(auto, noun)} ${auto === 1 ? 'follows' : 'follow'} live inventory and won't change.</span></div>` : '';
+            const long = timed && st.step === 1 ? `<div class="dsec" style="border-top:0"><h4 class="offq"><span id="offq">How long should ${it1} stay off?</span>${when()}</h4>
         <div class="offt" role="radiogroup" aria-labelledby="offq">${OFFT.map(([k, l]) => `<button type="button" class="offo" role="radio" aria-checked="${st.k === k}" data-ok="${k}" ${k === 'custom' ? 'aria-haspopup="dialog"' : ''}>${k === 'custom' ? ic('calendar_month') : ''}${l}</button>`).join('')}</div>
-        ${every ? `<p class="offh">This time is for Online. On ${esc(andList(every.rest))} they stay off until you turn them on.</p>` : ''}</div>
-      ${st.v && !vis ? `<div class="dsec"><h4>Which variations?</h4><div class="offv">${it.vars.map((vn, vi) => `<label><input type="checkbox" class="ck" data-ov="${vi}" ${st.v.has(vi) ? 'checked' : ''}>${esc(vn)}</label>`).join('')}</div><p class="offh">${st.v.size ? 'Untick a variation to keep it on.' : 'Tick at least one variation.'}</p></div>` : ''}`;
-            const lb = OFFT.find(([k]) => k === st.k)[1], bk = backFor(st.k, st.at);
-            const where = () => `<div class="offb"><div>${ic('schedule')}<span class="tx">${st.k === 'nbd' ? 'Off until the next business day' : st.k === 'custom' ? `Off until ${fmtBack(st.at).replace(/^at /, '')}` : `Off for ${lb}<small>Back on ${fmtBack(bk)}</small>`}${st.v && st.v.size < it.vars.length ? `<small>Only ${esc(andList([...st.v].sort().map(i => it.vars[i])))}</small>` : ''}</span></div></div>
-      <div class="dsec" style="border-top:0"><h4>Where should ${it1} turn off?<span class="r" style="font:400 12px/20px var(--font);color:var(--text-secondary)">${st.t.size} of ${c.T.length} ticked</span></h4>${tgtHTML(c, st, one ? it : null)}</div>`;
-            d.innerHTML = `<div class="dh">${st.step === 2 ? `<button class="ib" data-ob aria-label="Back to how long">${ic('arrow_back')}</button>` : ''}<div class="tt"><h2>${esc(name)}</h2>${ask ? `<p>Step ${st.step} of 2${st.step === 2 ? ' · Integrations' : ''}</p>` : ''}</div><button class="ib" data-x aria-label="Close">${ic('close')}</button></div>
-      ${ask ? `<div class="qsteps" aria-hidden="true"><i class="on"></i><i class="${st.step === 2 ? 'on' : ''}"></i></div>` : ''}
-      <div class="db">${st.step === 1 ? pick : where()}</div>
-      <div class="df"><button class="btn out lg" data-oc>${st.step === 2 ? 'Back' : 'Cancel'}</button>${ask && st.step === 1 ? `<button class="btn pri lg" data-on1 ${ready() ? '' : 'disabled'}>Next${ic('arrow_forward')}</button>` : `<button class="btn pri lg" data-ogo ${ready() && (st.t.size || every) ? '' : 'disabled'}>${ic('do_not_disturb_on')}Turn off${st.step === 2 ? ` for ${st.t.size}` : ''}</button>`}</div>`;
+        ${every ? `<p class="offh">This time is for Online. On ${esc(andList(every.rest))} they stay off until you turn them on.</p>` : ''}</div>` : '';
+            const where = () => `<div class="dsec"><h4>Where should ${it1} turn off?<span class="r cnt">${st.t.size} of ${pc.T.length} ticked</span></h4>${tgtHTML(pc, st, one ? it : null)}</div>`;
+            d.innerHTML = `<div class="dh">${st.step === 2 ? `<button class="ib" data-ob aria-label="Back to how long">${ic('arrow_back')}</button>` : ''}<div class="tt"><h2>${esc(name)}</h2>${two ? `<p>Step ${st.step} of 2</p>` : ''}</div><button class="ib" data-x aria-label="Close">${ic('close')}</button></div>
+      ${two ? `<div class="qsteps" aria-hidden="true"><i class="on"></i><i class="${st.step === 2 ? 'on' : ''}"></i></div>` : ''}
+      <div class="db">${box ? `<div class="offb">${box}</div>` : ''}${note}${long}${last && askV ? varsHTML() : ''}${last && askT ? where() : ''}</div>
+      ${last && (askT || askV) ? `<p class="offs" aria-live="polite">${sum()}</p>` : ''}
+      <div class="df"><button class="btn out lg" data-oc>${st.step === 2 ? 'Back' : 'Cancel'}</button>${last ? `<button class="btn pri lg" data-ogo ${ready() && (st.t.size || every) ? '' : 'disabled'}>${ic('do_not_disturb_on')}Turn off</button>` : `<button class="btn pri lg" data-on1 ${late() ? 'disabled' : ''}>Next${ic('arrow_forward')}</button>`}</div>`;
             $('.db', d).scrollTop = y;
             const to = k => { st.step = k; st.q = ''; draw(); $('.db', d).scrollTop = 0; $(k === 2 ? '[data-ogo]' : '[data-on1]', d).focus({ preventScroll: true }); };
             $('[data-x]', d).onclick = () => close(d);
@@ -2001,11 +2028,17 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
                 openWhen(b.closest('.offt'), st.at, at => { st.k = 'custom'; st.at = at; draw(); $('[data-ok=custom]', d).focus({ preventScroll: true }); });
             });
             $$('[data-ov]', d).forEach(cb => cb.onchange = () => { const vi = +cb.dataset.ov; cb.checked ? st.v.add(vi) : st.v.delete(vi); draw(); });
-            if (st.step === 2)
-                tgtWire(c, st, d, draw);
+            const oa = $('[data-ova]', d);
+            if (oa) {
+                const L = $$('[data-ov]', d), k = L.filter(x => x.checked).length;
+                oa.indeterminate = k > 0 && k < L.length;
+                oa.onchange = () => { st.v = new Set(oa.checked ? it.vars.map((_, i) => i) : []); draw(); };
+            }
+            if (last && askT)
+                tgtWire(pc, st, d, draw);
             const nx = $('[data-on1]', d);
             if (nx)
-                nx.onclick = () => to(2);
+                nx.onclick = () => late() ? draw() : to(2);
             const go = $('[data-ogo]', d);
             if (go)
                 go.onclick = () => {
@@ -2013,7 +2046,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
                         draw();
                         return;
                     }
-                    const back = backFor(st.k, st.at), vs = st.v && st.v.size < it.vars.length ? [...st.v].sort() : null;
+                    const back = timed ? backFor(st.k, st.at) : null, L = st.v ? vOn() : null, vs = L && L.length < it.vars.length ? L : null;
                     close(d);
                     if (onGo) {
                         onGo(back);
@@ -2029,7 +2062,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
             }
         }
         draw();
-        const f = $('[data-ok]', d);
+        const f = $('[data-ok]', d) || $('[data-ogo]', d);
         setTimeout(() => f.isConnected && f.focus({ preventScroll: true }), 40);
     }
     function openWhen(from, at, onPick) {
@@ -2313,7 +2346,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
     function openSched(name) {
         const today = new Date().getDay();
         const sn = schedNow();
-        popup({ icon: null, title: `Time schedule: ${name}`, body: `<p>${esc(name)} shows to customers only at these times. Outside them it's hidden, even if its items are on. ${sn.on ? `<b>Showing now</b>, until ${t12(sn.till)}.` : '<b>Hidden right now.</b>'}</p>
+        popup({ icon: null, title: `Time schedule: ${name}`, body: `<p>${esc(name)} shows to customers only at these times. Outside them it's hidden, even if its items are on. ${sn.on ? `<b>Showing now</b>, until ${t12(sn.till)}.` : '<b>Scheduled time off now.</b>'}</p>
     <table class="sched-t"><thead><tr><th style="width:128px">Day</th><th>Shows from – to</th></tr></thead><tbody>${SCHED.map(([d, sl], i) => `<tr class="${i === today ? 'today' : ''}"><td>${d}${i === today ? ' · today' : ''}</td><td><div class="tm">${sl.map(([a, b]) => `<span class="vc">${ic('schedule')}${t12(a)} – ${t12(b)}</span>`).join('')}</div></td></tr>`).join('')}</tbody></table>
     <p style="font-size:12px;line-height:20px">Time schedules are set in the menu, not here.</p>`, sec: null, pri: 'Done' });
     }
