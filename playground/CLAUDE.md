@@ -9,7 +9,7 @@ The playground is the Next.js app in this folder of the Petpooja Design Hub. It 
 | `prototypes/<name>/` | One prototype: `meta.json`, `Prototype.tsx`, and an optional `cover.png` |
 | `app/` | The playground's own pages: the home page of folders, a folder per product (with folders inside it, such as Billing > Inventory), Docs, Design system, References, and each prototype's page. Prototypes never go here |
 | `components/` | Shared pieces: `Icon`, `TextField`, `ControlPanel`, `Banner`, `FolderIcon`, `DeviceViewer`, `LiveThumb`, cards |
-| `lib/` | `hub.ts` (the data), `folders.ts` (what each folder holds), `products.ts` (an icon per product), `auth.ts` (the team password) |
+| `lib/` | `hub.ts` (the data), `folders.ts` (what each folder holds), `products.ts` (an icon per product), `auth.ts` (the two passwords and sessions), `access.json` (the passwords' hashes) |
 | `public/static/<name>/` | A ready-made HTML page or build the playground hosts itself, shown by an `embed` prototype |
 | `scripts/sync-hub.mjs` | Builds the data from the hub and checks every `meta.json` |
 | `generated/`, `public/hub/`, `public/covers/`, `public/storybook/`, `public/search-index.json` | Written by the sync script. Never edit them; git ignores them. `public/storybook/` is a copy of the hub's `storybook/`: change it there |
@@ -26,7 +26,7 @@ The playground is the Next.js app in this folder of the Petpooja Design Hub. It 
    - The playground's own pages have a light and a dark theme (the switch at the top right). A prototype keeps its own look in both, so build it for Pantheon's POS Light unless the request says otherwise. The dark values in `app/globals.css` follow Pantheon's rule for POS Dark (the grey ramp inverts) until its exact tokens are copied in.
    - The painted banners, folder drawings and device frames are the playground's own illustrations, kept in the brand blue. Don't reuse them inside prototypes.
    - One exception: the inventory revamp in Billing has its own library, which replaces Pantheon there. Its files and rules are in `public/static/inventory-table/`. Follow its `CLAUDE.md` for inventory screens and don't restyle it. Its sample names differ from the design lead's master copy, because this repository is public: keep them that way when a new copy comes in.
-2. **The repository is public.** No secrets, keys, passwords, personal data, merchant or customer data, test-account names, third-party logos or voice recordings. Keys go in Vercel's environment settings, never in code. Why: anyone can read this repository.
+2. **The repository is public.** No secrets, keys, passwords, personal data, merchant or customer data, test-account names, third-party logos or voice recordings. Keys go in Vercel's environment settings, never in code. The playground's two passwords are kept only as hashes in `lib/access.json`: never write a password into a file, a commit or a pull request. Why: anyone can read this repository.
 3. **Real product, demo business.** Use Petpooja's real product names and the products' own labels. For a restaurant, use the demo brand Delhi Darbar and its variants (Delhi Darbar (North), Delhi Darbar 1). Every number on a screen agrees with every other.
 4. **Never overwrite a prototype to try an idea.** Make a variant (below). Why: people compare versions side by side, and someone may be reviewing the original.
 5. **Stay in your folder.** A task changes its own prototype folder only, unless the request says otherwise.
@@ -84,7 +84,18 @@ Set `"status": "hidden"` on the versions that lost. Hidden versions leave the ga
 
 ### Make a prototype public
 
-Set `"public": true` on a code prototype. It then opens at `/p/<name>` without the password. Say so in the pull request: anyone with the link can see it.
+Set `"public": true` on a code prototype. It then opens at `/p/<name>` without either password. Say so in the pull request: anyone with the link can see it.
+
+### Passwords and sessions
+
+The playground has two passwords. Anyone opening a link without one gets a popup asking for it, at the same address.
+
+| Password | Opens |
+| --- | --- |
+| Playground (`team`) | Everything |
+| Share (`share`) | Prototype pages and the files they load, Docs and the Markdown documents in it. Anything else asks for the playground password |
+
+A session ends after 2 hours without use, and always 12 hours after signing in (`IDLE_SECONDS` and `MAX_SECONDS` in `lib/auth.ts`). To change a password, run `node scripts/set-password.mjs team` or `share`: it prints a new random password once and saves only its hash in `lib/access.json`. Give the password to the design lead in the chat, never in a file, then commit `lib/access.json` and push. Everyone signed in with the old one is asked again.
 
 ### Add research
 
@@ -92,7 +103,7 @@ Research documents go in the hub's `research/` folder, one Markdown file each, i
 
 ## Running it
 
-- Install once with `npm install` (Node 20.9 or newer), then `npm run dev` and open http://localhost:3000. There's no password on your own computer.
+- Install once with `npm install` (Node 20.9 or newer), then `npm run dev` and open http://localhost:3000. There's no password on your own computer with `npm run dev`; `npm start` asks for the passwords, as the live site does.
 - `npm run check` runs the sync, the type check and a production build. Run it before every pull request.
 - In the Claude desktop app's sandbox, Turbopack can't open the local port it needs. Check with `npm run sync && npx next build --webpack` instead, and preview with the `playground` entry in the hub's `.claude/launch.json`.
-- Deployed on Vercel with Root Directory `playground` and the environment variable `PLAYGROUND_PASSWORD` (see README.md).
+- Deployed on Vercel with Root Directory `playground` (see README.md). The passwords are in the code (as hashes), so Vercel needs no settings for them.

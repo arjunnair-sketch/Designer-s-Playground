@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
       { source: "/projects", destination: "/docs", permanent: false },
       { source: "/research", destination: "/docs", permanent: false },
       { source: "/assets", destination: "/design-system", permanent: false },
+      { source: "/login", destination: "/", permanent: false },
     ];
   },
 };

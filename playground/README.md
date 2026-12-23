@@ -52,7 +52,7 @@ The original stays untouched. The variant gets its own card next to the original
 
 - Say what it does and who it's for, in a sentence or two. Leave layout details out unless they matter.
 - Mention what should be adjustable ("let me change the speed and the thresholds") and you get a control panel with Randomize and Reset.
-- Prototypes sit behind the team password. Ask "make Split the bill public" for a link anyone can open.
+- Everything sits behind a password. Send a prototype or document with the share password: it opens only prototypes and docs, so the rest of the playground stays with the team. Ask "make Split the bill public" for a link anyone can open without one.
 - Use the demo business Delhi Darbar, never a real merchant's name or data. This repository is public.
 
 ## Running it yourself
@@ -68,7 +68,6 @@ The playground reads the hub's files (`../catalog.json`, `../products.json`, `..
 
 1. On vercel.com, add a new project from the `Designer-s-Playground` GitHub repository.
 2. Set **Root Directory** to `playground` and leave "Include files outside the Root Directory" switched on, because the playground reads the hub around it.
-3. Add the environment variable `PLAYGROUND_PASSWORD`: the team password. Every page then asks for it, except prototypes made public.
-4. Deploy. Every pull request then gets its own preview link.
+3. Deploy. Every pull request then gets its own preview link.
 
-The password is one shared password for the team, not per-person accounts. Change it in Vercel's settings when someone leaves.
+There are two shared passwords, not per-person accounts: the playground password opens everything, and the share password opens prototypes and docs only. Sessions end after 2 hours without use and after 12 hours at most. When someone leaves, ask Claude to change a password (`node scripts/set-password.mjs team` or `share`), then push.

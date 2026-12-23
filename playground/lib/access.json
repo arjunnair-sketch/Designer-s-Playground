@@ -1,0 +1,12 @@
+{
+  "about": "Salted PBKDF2-SHA256 hashes of the playground's two passwords; the passwords are never stored. Change one with: node scripts/set-password.mjs team|share",
+  "iterations": 310000,
+  "team": {
+    "salt": "4811c9b608b4516b2cf188fdd19e6e3e",
+    "check": "da7136eec0ab0428467986108882f572c6611aaa89f6900c1fb801c7d71de39c"
+  },
+  "share": {
+    "salt": "f18050d2962472b3ac40d76b10065462",
+    "check": "b7ce619dcfcace2eb1cf1f5de250f2c95740f32ce8f55f991394c4979299c64d"
+  }
+}
