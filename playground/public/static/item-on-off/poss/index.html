@@ -605,6 +605,31 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
 .act .segtab button{height:44px;padding:0 16px}
 .act .offv label{padding:0 16px}
 .drawer:focus-visible{outline:none}
+.offw h4{color:var(--text-primary)}
+.offw h4 .r{font:400 12px/20px var(--font);color:var(--text-secondary)}
+.whyf{display:flex;align-items:center;height:44px;border:1px solid var(--border-primary);border-radius:var(--r-md);background:var(--surface-primary);overflow:hidden}
+.whyf:has(input:focus){border-color:var(--border-brand)}
+.whyf .wo{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:8px;padding:0 12px 0 16px;text-align:left;font:500 14px/22px var(--font);color:var(--text-primary)}
+.whyf .wo:hover{background:var(--hover)}
+.whyf .wo.nil{font-weight:400;color:var(--text-secondary)}
+.whyf .wo span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.whyf .wo .ms{font-size:20px;color:var(--text-secondary)}
+.whyf .wo:focus-visible,.whyf .wx:focus-visible{outline-offset:-3px;border-radius:var(--r-md)}
+.whyf input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;padding:0 0 0 16px;font:500 14px/22px var(--font);color:var(--text-primary)}
+.whyf input::placeholder{font-weight:400;color:var(--text-secondary)}
+.whyf .wx{flex:none;width:44px;height:100%;display:grid;place-items:center;color:var(--text-secondary)}
+.whyf .wx:hover{background:var(--hover);color:var(--text-primary)}
+.whyf .wx .ms{font-size:20px}
+.whyl{position:fixed;overflow-y:auto;padding:8px;background:var(--surface-primary);border-radius:var(--r-md);box-shadow:var(--elevation-3);animation:pop2 .14s ease-out}
+.whyl button{flex:none;min-height:48px;display:flex;align-items:center;gap:12px;padding:0 12px;border-radius:var(--r-sm);text-align:left;font:500 14px/22px var(--font);color:var(--text-primary)}
+.whyl button:hover{background:var(--hover)}
+.whyl button span:first-child{flex:1}
+.whyl button .ms{font-size:20px}
+.whyl button[aria-checked=true]{background:var(--surface-brand);color:var(--text-brand)}
+.whyl [data-autofocus]{display:flex;flex-direction:column;outline:none}
+.pb .offw{padding:8px 0 0;border-top:0}
+.act .dsum{gap:12px;padding:16px}
+.act .dsum .sub+.sub{margin-top:8px}
 .pop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:560px;max-width:calc(100vw - 32px);max-height:calc(100vh - 48px);overflow:auto;background:var(--surface-primary);border:1px solid #e6e6e6;border-radius:var(--r-md);box-shadow:var(--elevation-3);z-index:61;display:flex;flex-direction:column;gap:24px;padding:16px 0;animation:pop .16s ease-out}
 .pop.sc{z-index:60}
 @keyframes pop{from{opacity:0;transform:translate(-50%,-48%) scale(.98)}}
@@ -945,7 +970,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
             if (mode === 'addons' && !ch.addons && ch.id !== 'offline')
                 continue;
             const src = mode === 'items' ? MENUS[ch.id] : ADDONS;
-            DB[ch.id + '/' + mode] = src.map(c => ({ name: c.name, sched: c.sched, key: 'c' + (uid++), items: c.items.map(x => ({ id: 'it' + (uid++), name: x.n, cat: c.name, vars: x.v && mode === 'items' ? (Array.isArray(x.v) ? x.v : VAR) : null, s: {}, b: {}, backAt: null, auto: null, changed: null, busy: null, uses: /pann?err?|paneer/i.test(x.n) ? ['paneer'] : [] })) }));
+            DB[ch.id + '/' + mode] = src.map(c => ({ name: c.name, sched: c.sched, key: 'c' + (uid++), items: c.items.map(x => ({ id: 'it' + (uid++), name: x.n, cat: c.name, vars: x.v && mode === 'items' ? (Array.isArray(x.v) ? x.v : VAR) : null, s: {}, b: {}, y: {}, backAt: null, auto: null, changed: null, busy: null, uses: /pann?err?|paneer/i.test(x.n) ? ['paneer'] : [] })) }));
         }
     }
     const find = (ch, mode, name) => DB[ch + '/' + mode].flatMap(c => c.items).find(i => i.name === name);
@@ -974,8 +999,10 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
         const md = find(O, 'items', 'Manchurian Dry');
         setOff(md, allIds(O));
         md.backAt = new Date(Date.now() + 150 * 60000);
-        for (const k in md.s)
+        for (const k in md.s) {
             md.b[k] = md.backAt;
+            md.y[k] = 'Ingredient not available';
+        }
         md.changed = ago(30);
         const nd = find(O, 'items', 'Veg Seekh Kabab');
         setOff(nd, allIds(O));
@@ -1030,6 +1057,17 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
             return '';
         const first = L.reduce((a, b) => b < a ? b : a), same = !none && L.every(b => fmtBack(b) === fmtBack(first));
         return `${same ? 'Back on' : 'Some back on'} ${fmtBack(first)}`;
+    }
+    function whyInfo(it, T = scopeT()) {
+        const L = new Set();
+        for (let vi = 0; vi < nv(it); vi++)
+            for (const t of T) {
+                const k = vi + '|' + t.id;
+                if (it.y[k] && eff(cell(it, vi, t.id)) === 'off')
+                    L.add(it.y[k]);
+            }
+        const a = [...L];
+        return a.length > 2 ? `${a.slice(0, 2).join(', ')} and ${a.length - 2} more` : a.join(' and ');
     }
     const syncBack = it => { const L = Object.keys(it.b).filter(k => it.s[k] && eff(it.s[k]) === 'off').map(k => it.b[k]); it.backAt = L.length ? L.reduce((a, b) => b < a ? b : a) : null; };
     const andList = a => a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
@@ -1110,6 +1148,9 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
                 sub = `<span class="sub">Off ${ch().prep} all ${T.length} ${ch().word}s</span>`;
             if (bk)
                 sub += `<span class="sub">${ic('schedule')}${bk}</span>`;
+            const wy = sm.k === 'on' ? '' : whyInfo(it, T);
+            if (wy)
+                sub += `<span class="sub">${ic('chat_bubble')}Reason: ${esc(wy)}</span>`;
         }
         if (sm.q.length) {
             const names = [...new Set(sm.q.map(([, t]) => t.label))];
@@ -1631,11 +1672,11 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
         return { sync() { if (hidden)
                 top.style.marginTop = (-top.offsetHeight) + 'px'; }, show() { set(false); } };
     })();
-    function apply(items, vis, tids, val, back) {
+    function apply(items, vis, tids, val, back, why) {
         const busyItems = items.filter(i => !i.auto);
         if (!busyItems.length)
             return;
-        const snap = busyItems.map(i => ({ i, s: { ...i.s }, b: { ...i.b }, backAt: i.backAt, changed: i.changed }));
+        const snap = busyItems.map(i => ({ i, s: { ...i.s }, b: { ...i.b }, y: { ...i.y }, backAt: i.backAt, changed: i.changed }));
         busyItems.forEach(i => i.busy = val);
         render();
         setTimeout(() => {
@@ -1650,6 +1691,10 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
                             it.b[k] = back;
                         else
                             delete it.b[k];
+                        if (val === 'off' && why)
+                            it.y[k] = why;
+                        else
+                            delete it.y[k];
                         if (S.ch === 'online' && t === peppo && busyItems.length <= 3) {
                             it.s[k] = 'q-' + val;
                             queued.push(it);
@@ -1671,7 +1716,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
             const who = busyItems.length === 1 ? busyItems[0].name : plural(busyItems.length, S.mode === 'addons' ? 'add-on' : 'item');
             const vtxt = vis && busyItems[0].vars && vis.length < nv(busyItems[0]) ? ` (${vis.map(x => busyItems[0].vars[x]).join(', ')})` : '';
             const where = tn === 1 ? oneName(tids[0]) : tn === c.T.length ? `all ${tn} ${c.word}s` : brand ? brand.label : tn === 2 ? tids.map(oneName).join(' and ') : `${tn} ${c.word}s`;
-            toast(`${who}${vtxt} turned ${val} ${c.prep === 'in' ? 'in' : 'for'} ${where}`, back && val === 'off' ? `Back on ${fmtBack(back)}.` : '', () => { snap.forEach(x => { x.i.s = x.s; x.i.b = x.b; x.i.backAt = x.backAt; x.i.changed = x.changed; }); render(); toast('Change undone', '', null, 'info'); });
+            toast(`${who}${vtxt} turned ${val} ${c.prep === 'in' ? 'in' : 'for'} ${where}`, val === 'off' ? [back ? `Back on ${fmtBack(back)}.` : '', why ? `Reason: ${why}.` : ''].filter(Boolean).join(' ') : '', () => { snap.forEach(x => { x.i.s = x.s; x.i.b = x.b; x.i.y = x.y; x.i.backAt = x.backAt; x.i.changed = x.changed; }); render(); toast('Change undone', '', null, 'info'); });
             if (queued.length)
                 setTimeout(() => { for (const it of queued)
                     for (const k in it.s)
@@ -1720,9 +1765,9 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
             return;
         }
         const where = T.length === 1 ? esc(oneName(T[0].id)) : `${S.scope[c.id] ? '' : 'all '}${T.length} ${c.word}s`;
-        popup({ icon: val === 'off' ? 'do_not_disturb_on' : 'check_circle', title: `Turn ${val} ${s.qs ? 'quick section' : S.mode === 'addons' ? 'group' : 'category'} “${s.name}”?`,
+        offAsk(val, { icon: val === 'off' ? 'do_not_disturb_on' : 'check_circle', title: `Turn ${val} ${s.qs ? 'quick section' : S.mode === 'addons' ? 'group' : 'category'} “${s.name}”?`,
             body: `<p>This turns ${val} <b>${plural(n, S.mode === 'addons' ? 'add-on' : 'item')}</b>${val === 'off' ? ', with all their variations,' : ''} ${c.prep === 'in' ? 'in' : 'for'} ${where}.</p>${base.length - n ? `<p>${base.length - n} already ${val} stay as they are.</p>` : ''}`,
-            sec: 'Cancel', pri: `Turn ${val} ${plural(n, S.mode === 'addons' ? 'add-on' : 'item')}`, onPri: () => apply(base, null, T.map(t => t.id), val) });
+            sec: 'Cancel', pri: `Turn ${val} ${plural(n, S.mode === 'addons' ? 'add-on' : 'item')}`, go: why => apply(base, null, T.map(t => t.id), val, null, why) });
     }
     function bulkAction(val, tids) {
         const items = allItems().filter(i => S.sel.has(i.id));
@@ -1733,9 +1778,9 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
             openOff({ items: items.filter(i => !i.auto), auto, bulk: true, tids });
             return;
         }
-        popup({ icon: val === 'off' ? 'do_not_disturb_on' : 'check_circle', title: `Turn ${val} ${plural(items.length, S.mode === 'addons' ? 'add-on' : 'item')}?`,
+        offAsk(val, { icon: val === 'off' ? 'do_not_disturb_on' : 'check_circle', title: `Turn ${val} ${plural(items.length, S.mode === 'addons' ? 'add-on' : 'item')}?`,
             body: `<p>${val === 'off' ? 'All variations of these items are turned off ' : 'These turn on '}${c.prep === 'in' ? 'in' : 'for'} <b>${T.length === 1 ? esc(oneName(T[0])) : (T.length === c.T.length ? 'all ' : '') + T.length + ' ' + c.word + 's'}</b>.</p>${auto ? `<p class="note warn">${ic('inventory_2')}<span>${plural(auto, 'item')} ${auto === 1 ? 'follows' : 'follow'} live inventory and won't change.</span></p>` : ''}`,
-            sec: 'Cancel', pri: `Turn ${val} ${plural(items.length - auto, S.mode === 'addons' ? 'add-on' : 'item')}`, onPri: () => { S.sel.clear(); apply(items, null, T, val); } });
+            sec: 'Cancel', pri: `Turn ${val} ${plural(items.length - auto, S.mode === 'addons' ? 'add-on' : 'item')}`, go: why => { S.sel.clear(); apply(items, null, T, val, null, why); } });
     }
     const stack = [];
     function layer(el, scrim = true) {
@@ -1953,6 +1998,49 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
         $$('[data-tg]', d).forEach(cb => { const g = tgtGroups(c).find(x => x.name === cb.dataset.tg); const n = g.T.filter(t => st.t.has(t.id)).length; cb.indeterminate = n > 0 && n < g.T.length; cb.onchange = () => { g.T.forEach(t => cb.checked ? st.t.add(t.id) : st.t.delete(t.id)); draw(); }; });
         $$('[data-tt]', d).forEach(cb => cb.onchange = () => { cb.checked ? st.t.add(cb.dataset.tt) : st.t.delete(cb.dataset.tt); draw(); });
     }
+    const WHY = ['Out of stock', 'Ingredient not available', 'Quality issue', 'Equipment not working', 'Too many orders right now'], WHYO = 'Other reason';
+    const newWhy = () => ({ k: '', txt: '' }), whyOf = w => w.k === WHYO ? w.txt.trim().replace(/\.+$/, '') || 'Other' : w.k;
+    const whyHTML = w => `<div class="dsec offw"><h4>Reason for turning off<span class="r">Optional</span></h4><div class="whyf">${w.k === WHYO
+        ? `<input data-wt maxlength="60" autocomplete="off" placeholder="Type the reason" aria-label="Reason for turning off" value="${esc(w.txt)}">`
+        : `<button type="button" class="wo ${w.k ? '' : 'nil'}" data-wo aria-haspopup="dialog" aria-label="Reason for turning off: ${w.k ? esc(w.k) : 'none chosen'}"><span>${w.k ? esc(w.k) : 'Choose a reason'}</span>${w.k ? '' : ic('expand_more')}</button>`}${w.k ? `<button type="button" class="wx" data-wx aria-label="Remove the reason">${ic('close')}</button>` : ''}</div></div>`;
+    function whyWire(w, root, draw) {
+        const o = $('[data-wo]', root), t = $('[data-wt]', root), x = $('[data-wx]', root);
+        if (o)
+            o.onclick = () => openWhy(o.closest('.whyf'), w.k, k => { w.k = k; draw(); const n = $('[data-wt],[data-wo]', root); n && n.focus({ preventScroll: true }); });
+        if (t)
+            t.oninput = () => { w.txt = t.value; };
+        if (x)
+            x.onclick = () => { w.k = ''; w.txt = ''; draw(); $('[data-wo]', root).focus({ preventScroll: true }); };
+    }
+    function openWhy(from, cur, onPick) {
+        const p = document.createElement('div');
+        p.className = 'whyl';
+        p.setAttribute('role', 'dialog');
+        p.setAttribute('aria-modal', 'true');
+        p.setAttribute('aria-label', 'Reason for turning off');
+        p.innerHTML = `<div role="radiogroup" aria-label="Reason for turning off" tabindex="-1" data-autofocus>${[...WHY, WHYO].map(k => `<button type="button" role="radio" aria-checked="${k === cur}" data-wk="${esc(k)}"><span>${esc(k)}</span>${k === cur ? ic('check') : ''}</button>`).join('')}</div>`;
+        const place = () => {
+            const r = from.getBoundingClientRect(), h = p.scrollHeight, below = innerHeight - r.bottom - 16, above = r.top - 16, up = h > below && above > below;
+            p.style.left = r.left + 'px';
+            p.style.width = r.width + 'px';
+            p.style.maxHeight = (up ? above : below) + 'px';
+            p.style.top = (up ? Math.max(8, r.top - 8 - Math.min(h, above)) : r.bottom + 8) + 'px';
+        };
+        layer(p);
+        stack[stack.length - 1].sc.classList.add('clear');
+        place();
+        $$('[data-wk]', p).forEach(b => b.onclick = () => { close(p); onPick(b.dataset.wk); });
+        addEventListener('resize', place);
+        p.onclose = () => removeEventListener('resize', place);
+    }
+    function offAsk(val, { go, body, ...o }) {
+        if (val !== 'off') {
+            popup({ ...o, body, onPri: () => go() });
+            return;
+        }
+        const w = newWhy(), p = popup({ ...o, body: body + '<div data-why></div>', onPri: () => go(whyOf(w)) }), h = $('[data-why]', p), draw = () => { h.innerHTML = whyHTML(w); whyWire(w, h, draw); };
+        draw();
+    }
     const OFFT = [['2', '2 Hours'], ['4', '4 Hours'], ['8', '8 Hours'], ['24', '24 Hours'], ['nbd', 'Next Business Day'], ['custom', 'Custom']];
     function backFor(k, cust) {
         if (k === 'custom')
@@ -1971,7 +2059,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
         const askT = !!pool && pool.T.length > 1, askV = one && !!it.vars && !vis;
         const cust = new Date(Date.now() + 3600000);
         cust.setMinutes(Math.ceil(cust.getMinutes() / 30) * 30, 0, 0);
-        const st = { k: null, at: cust, t: new Set(tids || (every ? [] : scopeT().map(t => t.id))), v: one && it.vars ? new Set(vis || it.vars.map((_, i) => i)) : null, f: 'all', q: '' };
+        const st = { k: null, at: cust, t: new Set(tids || (every ? [] : scopeT().map(t => t.id))), v: one && it.vars ? new Set(vis || it.vars.map((_, i) => i)) : null, f: 'all', q: '', w: newWhy() };
         const it1 = one ? 'it' : 'they', n = every ? every.n : items.length;
         const name = title || (one ? `Turn off ${it.name}` : `Turn off ${plural(n, noun)}`);
         const vOff = vi => { const L = st.t.size ? [...st.t] : pc.T.map(t => t.id); return L.every(t => eff(cell(it, vi, t)) === 'off'); };
@@ -1990,7 +2078,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
             return `${c.prep} ${k === m ? `all ${m}` : `${k} of ${m}`} ${pc.brand ? `${esc(pc.brand.label)} store` : c.word}s`;
         };
         if (!timed && !askT && !askV && !tids) {
-            popup({ icon: 'do_not_disturb_on', title: `${name}?`, body: `<p>It turns off ${spot()}.</p>`, sec: 'Cancel', pri: 'Turn off', onPri: () => apply(items, null, [...st.t], 'off') });
+            offAsk('off', { icon: 'do_not_disturb_on', title: `${name}?`, body: `<p>It turns off ${spot()}.</p>`, sec: 'Cancel', pri: 'Turn off', go: why => apply(items, null, [...st.t], 'off', null, why) });
             return;
         }
         const d = drawer('offd act');
@@ -1999,6 +2087,8 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
             if (every)
                 return `<div><img class="ilogo" src="assets/agg-all.svg" alt=""><span class="tx"><b>Online, Offline, Dine QR and Takeaway</b></span></div>`;
             const T = c.T.filter(t => st.t.has(t.id));
+            if (!timed)
+                return `<div>${ic('storefront')}<span class="tx">${T.length === 1 ? esc(oneName(T[0].id)) : `${T.length === c.T.length ? 'All ' : ''}${plural(T.length, c.word)}${T.length <= 6 ? `<small>${esc(T.map(t => t.label).join(', '))}</small>` : ''}`}</span></div>`;
             const g = tabGroups().find(g => T.every(t => g.T.includes(t))), nm = t => t.store || t.label;
             if (g)
                 return `<div>${logoHTML(g.key)}<span class="tx">${esc(g.label)}${T.length === 1 && !T[0].store ? '' : `<small>${T.length === 1 ? '' : T.length === g.T.length ? `All ${T.length} stores: ` : `${T.length} of ${g.T.length} stores: `}${esc(T.map(nm).join(', '))}</small>`}</span></div>`;
@@ -2028,14 +2118,14 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
         function draw() {
             const y = $('.db', d) ? $('.db', d).scrollTop : 0, fi = $$('button,input', d).indexOf(document.activeElement);
             const where = () => `<div class="dsec"><h4>Where should ${it1} turn off?<span class="r cnt">${st.t.size} of ${pc.T.length} ticked</span></h4>${tgtHTML(pc, st, one ? it : null)}</div>`;
-            const box = what() + (askT || !timed ? '' : place()), lock = locked(), rest = (askV ? varsHTML() : '') + (askT ? where() : ''), opened = !lock && $('.offl[inert]', d);
+            const box = what() + (askT || !timed && !tids ? '' : place()), lock = locked(), rest = (askV ? varsHTML() : '') + whyHTML(st.w) + (askT ? where() : ''), opened = !lock && $('.offl[inert]', d);
             const note = auto ? `<div class="note warn" style="margin-top:8px">${ic('inventory_2')}<span>${plural(auto, noun)} ${auto === 1 ? 'follows' : 'follow'} live inventory and won't change.</span></div>` : '';
             const long = timed ? `<div class="dsec" style="border-top:0"><h4 class="offq"><span id="offq">How long should ${it1} stay off?</span>${when()}</h4>
         <div class="offt" role="radiogroup" aria-labelledby="offq">${OFFT.map(([k, l]) => `<button type="button" class="offo" role="radio" aria-checked="${st.k === k}" data-ok="${k}" ${k === 'custom' ? 'aria-haspopup="dialog"' : ''}>${k === 'custom' ? ic('calendar_month') : ''}${l}</button>`).join('')}</div>
         ${every ? `<p class="offh">This time is for Online. On ${esc(andList(every.rest))} they stay off until you turn them on.</p>` : ''}</div>` : '';
             d.innerHTML = `<div class="dh"><div class="tt"><h2>${esc(name)}</h2></div><button class="ib" data-x aria-label="Close">${ic('close')}</button></div>
-      <div class="db">${box ? `<div class="offb">${box}</div>` : ''}${note}${long}${rest ? `<div class="offl${opened ? ' opened' : ''}" ${lock ? 'inert' : ''}>${rest}</div>` : ''}</div>
-      ${rest ? `<p class="offs" aria-live="polite">${sum()}</p>` : ''}
+      <div class="db">${box ? `<div class="offb">${box}</div>` : ''}${note}${long}<div class="offl${opened ? ' opened' : ''}" ${lock ? 'inert' : ''}>${rest}</div></div>
+      ${askT || askV ? `<p class="offs" aria-live="polite">${sum()}</p>` : ''}
       <div class="df"><button class="btn out lg" data-oc>Cancel</button><button class="btn pri lg" data-ogo ${ready() && (st.t.size || every) ? '' : 'disabled'}>${ic('do_not_disturb_on')}Turn off</button></div>`;
             $('.db', d).scrollTop = y;
             $('[data-x]', d).onclick = () => close(d);
@@ -2057,6 +2147,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
             }
             if (askT)
                 tgtWire(pc, st, d, draw);
+            whyWire(st.w, d, draw);
             const go = $('[data-ogo]', d);
             if (go)
                 go.onclick = () => {
@@ -2064,15 +2155,15 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
                         draw();
                         return;
                     }
-                    const back = timed ? backFor(st.k, st.at) : null, L = st.v ? vOn() : null, vs = L && L.length < it.vars.length ? L : null;
+                    const back = timed ? backFor(st.k, st.at) : null, L = st.v ? vOn() : null, vs = L && L.length < it.vars.length ? L : null, why = whyOf(st.w);
                     close(d);
                     if (onGo) {
-                        onGo(back);
+                        onGo(back, why);
                         return;
                     }
                     if (bulk)
                         S.sel.clear();
-                    apply(items, vs, [...st.t], 'off', back);
+                    apply(items, vs, [...st.t], 'off', back, why);
                 };
             if (fi > -1) {
                 const f = $$('button,input', d)[fi];
@@ -2183,6 +2274,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
                     for (const c in it.b)
                         if (!it.b[c].nbd && it.b[c] <= now) {
                             delete it.b[c];
+                            delete it.y[c];
                             if (it.s[c]) {
                                 delete it.s[c];
                                 hit = true;
@@ -2236,14 +2328,9 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
             const go = val => {
                 const vis = bulk || !it.vars ? null : [...st.v].sort();
                 const tids = [...st.t];
-                if (val === 'off' && onl) {
+                if (val === 'off') {
                     close(d);
                     openOff({ items: items.filter(i => !i.auto), auto: items.filter(i => i.auto).length, bulk, vis, tids });
-                    return;
-                }
-                if (val === 'off' && !bulk && it.vars && vis.length === it.vars.length) {
-                    close(d);
-                    confirmVariationsAt(it, tids);
                     return;
                 }
                 close(d);
@@ -2259,11 +2346,6 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
                 on.onclick = () => go('on');
         }
         draw();
-    }
-    function confirmVariationsAt(it, tids) {
-        const c = ch();
-        const sel = new Set(it.vars.map((_, i) => i));
-        popup({ icon: 'help', title: 'Turn off all variations?', body: `<p>This turns off <b>${esc(andList(it.vars))}</b> of ${esc(it.name)} ${c.prep === 'in' ? 'in' : 'for'} ${tids.length === c.T.length ? 'all ' : ''}${plural(tids.length, c.word)}.</p>`, sec: 'Cancel', pri: `Turn off ${it.vars.length} variations`, onPri: () => apply([it], [...sel], tids, 'off') });
     }
     function pickTab(key) {
         const c = ch();
@@ -2533,7 +2615,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
         const list = paneerItems();
         const todo = list.filter(([c, i]) => val === 'off' ? summary(i, c.T).k !== 'off' : summary(i, c.T).k !== 'on');
         const nU = new Set(todo.map(([, i]) => i.name)).size;
-        const run = back => {
+        const run = (back, why) => {
             todo.forEach(([, i]) => i.busy = val);
             render();
             setTimeout(() => {
@@ -2542,8 +2624,11 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
                         for (const t of c.T) {
                             const k = vi + '|' + t.id;
                             delete i.b[k];
+                            delete i.y[k];
                             if (val === 'off') {
                                 i.s[k] = 'off';
+                                if (why)
+                                    i.y[k] = why;
                                 if (back && c.id === 'online')
                                     i.b[k] = back;
                             }
@@ -2558,7 +2643,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
                 if (S.f === 'paneer' && val === 'on')
                     S.f = 'all';
                 render();
-                toast(`${plural(nU, 'paneer item')} turned ${val} everywhere`, val === 'off' ? `Online: back on ${fmtBack(back)}. ${S.v === '3' ? 'Or turn them on from the assistant when stock arrives.' : 'Or turn them on from the blue banner when stock arrives.'}` : '');
+                toast(`${plural(nU, 'paneer item')} turned ${val} everywhere`, val === 'off' ? `Online: back on ${fmtBack(back)}. ${why ? `Reason: ${why}. ` : ''}${S.v === '3' ? 'Or turn them on from the assistant when stock arrives.' : 'Or turn them on from the blue banner when stock arrives.'}` : '');
             }, 1400);
         };
         if (val === 'off') {
