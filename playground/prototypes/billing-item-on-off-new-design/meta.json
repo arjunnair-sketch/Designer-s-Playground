@@ -1,0 +1,15 @@
+{
+  "title": "Item On/Off New Design",
+  "summary": "The Item On/Off flow of Billing in the new design: maroon, thin lines and floating side panels. Every step works as in Item On/Off, on desktop, tablet and phone.",
+  "products": [
+    "billing"
+  ],
+  "folder": "Menu",
+  "owner": "Design team",
+  "created": "2026-12-24",
+  "kind": "embed",
+  "frame": "full",
+  "url": "/static/item-on-off-new-design/index.html",
+  "status": "active",
+  "public": false
+}
