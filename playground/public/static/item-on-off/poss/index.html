@@ -418,8 +418,6 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
 .bulkbar .btn .ms{font-size:20px}
 .bulkbar .b-off,.bulkbar .b-on{min-width:144px}
 .bulkbar .b-off{margin-left:auto}
-.bulkbar .btn.ghost{background:transparent;border-color:transparent;color:#fff}
-.bulkbar .btn.ghost:hover{background:#2a2a2a}
 .btn.b-off{background:var(--surface-error);color:var(--text-error);border:1px solid var(--border-error)}
 .btn.b-off:hover{background:#f7d9d6}
 .btn.b-on{background:var(--surface-success);color:var(--text-success);border:1px solid #9fdcb9}
@@ -1587,7 +1585,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
         const nn = S.sel.size, word = nn === 1 ? nounOf() : nounOf() + 's';
         el.setAttribute('role', 'toolbar');
         el.setAttribute('aria-label', `${plural(nn, nounOf())} selected`);
-        el.innerHTML = `<span class="n"><b>${nn}</b>${esc(word)} selected</span><span class="sp" aria-hidden="true"></span>${T.length > 1 ? `<button class="btn sm ghost" id="bChoose">${ic('tune')}Choose ${c.word}s</button>` : ''}<button class="btn sm b-off" id="bOff">${ic('do_not_disturb_on', 'fill')}Turn off</button><button class="btn sm b-on" id="bOn">${ic('check_circle', 'fill')}Turn on</button>`;
+        el.innerHTML = `<span class="n"><b>${nn}</b>${esc(word)} selected</span><span class="sp" aria-hidden="true"></span>${T.length > 1 ? `<button class="btn sm out" id="bChoose">${ic('tune')}Choose ${c.word}s</button>` : ''}<button class="btn sm b-off" id="bOff">${ic('do_not_disturb_on', 'fill')}Turn off</button><button class="btn sm b-on" id="bOn">${ic('check_circle', 'fill')}Turn on</button>`;
     }
     function renderList() {
         const c = ch(), el = $('#list');
