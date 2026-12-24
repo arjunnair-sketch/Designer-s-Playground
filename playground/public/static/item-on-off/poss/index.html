@@ -386,8 +386,16 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
 .c.st{gap:4px}
 .c.st .chip{height:auto;padding:0;background:none;gap:6px;font-weight:600}
 .c.st .chip .ms{font-size:20px}
+.stl{display:flex;align-items:center}
+.rsn{position:relative;z-index:1;flex:none;width:44px;height:44px;margin:-11px 0 -11px -4px;display:grid;place-items:center;color:var(--text-brand)}
+.rsn::before{content:"";position:absolute;inset:6px;border-radius:50%}
+.rsn:hover::before{background:var(--hover)}
+.rsn[aria-expanded=true]::before{background:var(--surface-brand)}
+.rsn .ms{position:relative;font-size:20px}
 .why{font:400 12px/20px var(--font);color:var(--text-secondary);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .why .ms{font-size:14px}
+.why:has(>.ms){flex-wrap:nowrap;align-items:flex-start} 
+.why>.ms{flex:none;margin-top:3px}
 .why.q{color:var(--text-brand)}
 .why .tb{font:inherit;color:inherit;padding:0;height:auto;margin-left:-2px}
 .row>.c.more{align-items:flex-end;padding-left:0;padding-right:20px}
@@ -434,6 +442,11 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
 .vpop.vtip::before{content:"";position:absolute;top:-6px;left:calc(var(--cx,24px) - 6px);width:12px;height:12px;background:var(--surface-primary);transform:rotate(45deg);box-shadow:-1px -1px 0 var(--border-primary)}
 .vpop.vtip.up::before{top:auto;bottom:-6px;box-shadow:1px 1px 0 var(--border-primary)}
 .vpop.vtip .mini{gap:8px}
+.vpop.rtip{min-width:200px;max-width:320px;padding:12px 16px;gap:4px}
+.vpop.rtip h5{font:400 12px/20px var(--font);color:var(--text-secondary)}
+.rtip p{font:500 14px/22px var(--font);color:var(--text-primary);overflow-wrap:anywhere}
+.rtip p+p{margin-top:8px}
+.rtip small{display:block;font:400 12px/20px var(--font);color:var(--text-secondary)}
 .vt-hint{font:400 12px/20px var(--font);color:var(--text-secondary)}
 .vpop h5{font:600 14px/22px var(--font)}
 .vpop h5 small{display:block;font:400 12px/18px var(--font);color:var(--text-secondary)}
@@ -1070,6 +1083,39 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
         const a = [...L];
         return a.length > 2 ? `${a.slice(0, 2).join(', ')} and ${a.length - 2} more` : a.join(' and ');
     }
+    function whyList(it, T = scopeT()) {
+        const m = new Map();
+        let none = 0;
+        for (let vi = 0; vi < nv(it); vi++)
+            for (const t of T) {
+                if (eff(cell(it, vi, t.id)) !== 'off')
+                    continue;
+                const r = it.y[vi + '|' + t.id];
+                if (!r) {
+                    none++;
+                    continue;
+                }
+                if (!m.has(r))
+                    m.set(r, new Map());
+                const by = m.get(r);
+                if (!by.has(vi))
+                    by.set(vi, []);
+                by.get(vi).push(t);
+            }
+        return [...m].map(([r, by]) => {
+            if (m.size === 1 && !none)
+                return [r, ''];
+            const G = new Map();
+            for (const [vi, a] of by) {
+                const k = a.map(t => t.id).join();
+                if (!G.has(k))
+                    G.set(k, { a, v: [] });
+                G.get(k).v.push(vi);
+            }
+            const x = [...G.values()].map(({ a, v }) => [it.vars && v.length < nv(it) ? andList(v.map(i => it.vars[i])) : '', T.length < 2 ? '' : a.length === T.length ? `all ${T.length} ${ch().word}s` : listT(a, T)].filter(Boolean).join(', ')).filter(Boolean).join(' · ');
+            return [r, x.charAt(0).toUpperCase() + x.slice(1)];
+        });
+    }
     const syncBack = it => { const L = Object.keys(it.b).filter(k => it.s[k] && eff(it.s[k]) === 'off').map(k => it.b[k]); it.backAt = L.length ? L.reduce((a, b) => b < a ? b : a) : null; };
     const andList = a => a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
     const LOGO = { zomato: 'zomato', swiggy: 'swiggy', ubereats: 'ubereats', magicpin: 'magicpin', talabat: 'talabat', careem: 'careem' };
@@ -1151,7 +1197,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
                 sub += `<span class="sub">${ic('schedule')}${bk}</span>`;
             const wy = sm.k === 'on' ? '' : whyInfo(it, T);
             if (wy)
-                sub += `<span class="sub">${ic('chat_bubble')}Reason: ${esc(wy)}</span>`;
+                sub += `<span class="sub">${ic('info')}Reason: ${esc(wy)}</span>`;
         }
         if (sm.q.length) {
             const names = [...new Set(sm.q.map(([, t]) => t.label))];
@@ -1171,8 +1217,8 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
         const c = ch();
         if (it.busy)
             return busyChip(it);
-        const sm = summary(it, T);
-        let h = stChip(sm.k);
+        const sm = summary(it, T), wy = !it.auto && sm.k !== 'on' && whyInfo(it, T);
+        let h = wy ? `<span class="stl">${stChip(sm.k)}<button type="button" class="rsn" data-rsn="${it.id}" aria-haspopup="dialog" aria-expanded="false" aria-label="See the reason ${esc(it.name)} is off">${ic('info')}</button></span>` : stChip(sm.k);
         if (it.auto)
             h += `<span class="why">${ic('lock')}${it.auto === 'out' ? 'Out of stock in live inventory' : 'Follows live inventory'}</span>`;
         else if (sm.k === 'partial')
@@ -2418,6 +2464,9 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
         openPop(btn, `<div class="mini">${ks.map((k, vi) => `<button class="vchip v-${k}" data-open="${it.id}" aria-label="${esc(it.vars[vi])}: ${kinds[k][0]}">${ic(VIC[k])}${esc(it.vars[vi])}</button>`).join('')}</div>
     <p class="vt-hint">Tap a variation to turn it off or on.</p>`, `${it.name}: ${plural(it.vars.length, 'variation')}`, 'vtip', 10);
     }
+    function openReason(btn, it) {
+        openPop(btn, `<h5>Reason for turning off</h5>${whyList(it).map(([r, x]) => `<p>${esc(r)}${x ? `<small>${esc(x)}</small>` : ''}</p>`).join('')}`, `${it.name}: reason for turning off`, 'vtip rtip', 4);
+    }
     function openMoreInts(btn) {
         const c = ch(), on = c.id === 'online', { rest } = pillSplit();
         openPop(btn, `<h5>More ${c.word}s<small>${rest.length} more${on ? ' brands' : ' areas'}. Pick one to see and change only that ${on ? 'brand' : 'area'}.</small></h5>
@@ -2829,6 +2878,11 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
         if (d.vpop) {
             const it = allItems().find(i => i.id === d.vpop);
             it && openVars(t, it);
+            return;
+        }
+        if (d.rsn) {
+            const it = allItems().find(i => i.id === d.rsn);
+            it && openReason(t, it);
             return;
         }
         if (d.sk) {
