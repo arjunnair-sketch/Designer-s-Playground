@@ -192,19 +192,19 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 .ints.v2 .tsep{flex:none;align-self:center;width:1px;height:24px;margin:0 2px;background:var(--border-disabled)}
 .ints.v2 .pill.cur+.tsep,.ints.v2 .tsep:has(+.pill.cur),.ints.v2 .pill:hover+.tsep,.ints.v2 .tsep:has(+.pill:hover){visibility:hidden}
 .ints.v2.v4{background:var(--surface-primary);padding-top:8px}
-.ints.v4 .pill{height:52px;padding-bottom:8px}
+.ints.v4 .pill{height:64px;padding-bottom:8px}
 .ints.v4 .pill:hover{background:var(--hover)}
 .ints.v4 .pill.cur,.ints.v4 .pill.cur:hover{background:linear-gradient(180deg,rgba(23,112,238,.14) 0%,rgba(23,112,238,.05) 55%,var(--surface-primary) 100%),var(--surface-primary);box-shadow:inset 1px 0 var(--border-primary),inset -1px 0 var(--border-primary),inset 0 3px var(--border-brand)}
 .ints.v4 .pill.cur::before,.ints.v4 .pill.cur::after{display:none}
-.ints.v4 .tsep{background:var(--border-primary)}
-.ints.v4 .vseg{align-self:flex-end;margin-bottom:8px}
-.ints.v4 .msep{align-self:flex-end;margin-bottom:14px}
+.ints.v4 .tsep{margin-bottom:8px;background:var(--border-primary)}
+.ints.v4 .vseg{align-self:flex-end;margin-bottom:14px}
+.ints.v4 .msep{align-self:flex-end;margin-bottom:20px}
 .ints.v4 .tstrip{position:relative;border-top:1px solid var(--border-primary)}
 .ints.v4 .tstrip::before{content:"";position:absolute;top:-1px;left:var(--gx,0);width:var(--gw,0);height:1px;background:var(--surface-primary)}
 .tscroll{position:relative;flex:1;min-width:0;display:flex;align-items:flex-end;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
 .tscroll::-webkit-scrollbar{display:none}
 .twrap{position:relative;flex:1 1 160px;min-width:0;display:flex;align-items:flex-end;align-self:stretch}
-.tchev{position:absolute;bottom:8px;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid var(--border-primary);background:var(--surface-primary);display:grid;place-items:center;color:var(--text-primary);box-shadow:0 1px 4px rgba(0,0,0,.12);transition:background-color .12s}
+.tchev{position:absolute;bottom:14px;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid var(--border-primary);background:var(--surface-primary);display:grid;place-items:center;color:var(--text-primary);box-shadow:0 1px 4px rgba(0,0,0,.12);transition:background-color .12s}
 .tchev.l{left:0}.tchev.r{right:0}
 .tchev[hidden]{display:none}
 .tchev:hover{background:var(--hover)}
