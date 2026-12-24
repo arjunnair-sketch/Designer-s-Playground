@@ -1,6 +1,6 @@
 {
   "name": "petpooja-design-hub",
-  "version": "0.2.12",
+  "version": "0.2.13",
   "description": "The Petpooja design team's shared playbooks, final assets and project knowledge, for Claude. Starts with two video playbooks learned on the MerchantApp launch film (product-video and video-production), plus a harvest skill that turns each finished project into reviewed, reusable rules.",
   "author": {
     "name": "Petpooja Design Team"

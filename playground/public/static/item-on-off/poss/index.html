@@ -1465,7 +1465,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
             const n = vis ? (vis.vrows ? vis.vrows.length : vis.items.length) : 0;
             const ctrl = cc.items.filter(i => !i.auto);
             const st = ctrl.length && ctrl.every(i => summary(i).k === 'on') ? 'on' : ctrl.length && ctrl.every(i => summary(i).k === 'off') ? 'off' : '';
-            return `<div class="ri ${(!vis || !n) && !isQ ? 'dim' : ''}"><button class="rn ${S.activeCat === cc.key && !isQ ? 'cur' : ''}" data-cat="${cc.key}" ${isQ ? 'disabled' : ''}><span class="nm">${esc(cc.name)}</span></button>${cc.sched ? `<button class="schi" type="button" data-sched="${esc(cc.name)}" ${cc === list.find(x => x.sched) ? 'data-n="20"' : ''} aria-label="Time schedule for ${esc(cc.name)}, ${sn.on ? 'showing now' : 'scheduled time off now'}" data-tip="<b>Time schedule</b>${sn.on ? 'Showing now' : 'Scheduled time off'}">${ic('schedule')}</button>` : ''}${isQ ? '' : segHTML(st, `data-sec="${cc.key}"`, null, false, 'Turn the whole of ' + cc.name + ' off or on')}</div>`;
+            return `<div class="ri ${(!vis || !n) && !isQ ? 'dim' : ''}"><button class="rn ${S.activeCat === cc.key && !isQ ? 'cur' : ''}" data-cat="${cc.key}" ${isQ ? 'disabled' : ''}><span class="nm">${esc(cc.name)}</span></button>${cc.sched ? `<button class="schi" type="button" data-sched="${esc(cc.name)}" ${cc === list.find(x => x.sched) ? 'data-n="20"' : ''} aria-label="Availability schedule for ${esc(cc.name)}, ${sn.on ? 'showing now' : 'scheduled time off now'}" data-tip="<b>Availability schedule</b>${sn.on ? 'Showing now' : 'Scheduled time off'}">${ic('schedule')}</button>` : ''}${isQ ? '' : segHTML(st, `data-sec="${cc.key}"`, null, false, 'Turn the whole of ' + cc.name + ' off or on')}</div>`;
         }).join('')}</div></div>`;
         el.innerHTML = h;
     }
@@ -2345,9 +2345,9 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
     function openSched(name) {
         const today = new Date().getDay();
         const sn = schedNow();
-        popup({ icon: null, title: `Time schedule: ${name}`, body: `<p>${esc(name)} shows to customers only at these times. Outside them it's hidden, even if its items are on. ${sn.on ? `<b>Showing now</b>, until ${t12(sn.till)}.` : '<b>Scheduled time off now.</b>'}</p>
+        popup({ icon: null, title: `Availability schedule: ${name}`, body: `<p>${esc(name)} shows to customers only at these times. Outside them it's hidden, even if its items are on. ${sn.on ? `<b>Showing now</b>, until ${t12(sn.till)}.` : '<b>Scheduled time off now.</b>'}</p>
     <table class="sched-t"><thead><tr><th style="width:128px">Day</th><th>Shows from – to</th></tr></thead><tbody>${SCHED.map(([d, sl], i) => `<tr class="${i === today ? 'today' : ''}"><td>${d}${i === today ? ' · today' : ''}</td><td><div class="tm">${sl.map(([a, b]) => `<span class="vc">${ic('schedule')}${t12(a)} – ${t12(b)}</span>`).join('')}</div></td></tr>`).join('')}</tbody></table>
-    <p style="font-size:12px;line-height:20px">Time schedules are set in the menu, not here.</p>`, sec: null, pri: 'Done' });
+    <p style="font-size:12px;line-height:20px">Availability schedules are set in the menu, not here.</p>`, sec: null, pri: 'Done' });
     }
     function openQS(editId) {
         const d = drawer();
