@@ -17,6 +17,7 @@ Rules:
 
 - **This screen doesn't use Pantheon.** Main colour maroon `#721b28`, Inter with its display cut, white page with thin grey lines. On is green, off is red. Don't restyle it to Pantheon.
 - Everything a finger taps is at least 44 px high.
+- Item rows use Off | On buttons. The list of categories and quick sections uses the small switch: green on, red off, amber with the knob in the middle for partly on, where a tap asks which way to go.
 - Turning off is one side panel: time first, then variations and places, which stay locked until a time is picked. A pop-up confirms, with an optional reason.
 - A brand's stores are chosen one at a time, never several.
 - Side panels put the main button first, on the left. Pop-ups put it on the right.

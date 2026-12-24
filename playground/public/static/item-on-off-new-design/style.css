@@ -27,7 +27,7 @@ small{font-size:13px;line-height:18px}
 .spin{animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @supports (corner-shape:squircle){
-  .btn,.ib,.seg,.seg button,.toggle,.toggle button,.bt,.store,.fchip,.box,.ints,.alert,.search,.cn,.drawer,.pop,.cal,.vpop,.whyl,.bulk,.toast,.offo,.offv label,.opt,.grp,.cat,.dsum,.note,.offb,.lgc,.nitem,.outlet,.bsearch,.bkoji,.bexp,.bic,.npal,.vb,.kq{corner-shape:squircle}
+  .btn,.ib,.seg,.seg button,.toggle,.toggle button,.bt,.store,.fchip,.box,.ints,.alert,.search,.cn,.drawer,.pop,.cal,.vpop,.whyl,.bulk,.toast,.offo,.offv label,.opt,.grp,.cat,.dsum,.note,.offb,.lgc,.nitem,.outlet,.bsearch,.bkoji,.bexp,.bic,.npal,.vb,.kq,.sw,.sw i,.csw i,.csw b{corner-shape:squircle}
 }
 
 /* ---- buttons */
@@ -46,7 +46,7 @@ small{font-size:13px;line-height:18px}
 .ib .ic{width:20px;height:20px}
 .ib:disabled{opacity:.4;background:none}
 
-/* Off | On: one size and one look everywhere */
+/* Off | On on every item row; categories and quick sections use the small switch (.csw) */
 .seg{flex:none;display:inline-flex;gap:2px;padding:2px;border-radius:var(--r2);background:var(--fill2)}
 .seg button{display:inline-flex;align-items:center;justify-content:center;gap:4px;width:60px;height:44px;border-radius:var(--r1);font-weight:550;color:var(--soft);transition:background-color .12s}
 .seg button:hover:not(:disabled,[aria-pressed=true]){background:var(--paper);color:var(--ink)}
@@ -72,11 +72,11 @@ small{font-size:13px;line-height:18px}
 .ck:disabled{border-color:var(--line2);background:var(--fill2);cursor:default}
 .radio{border-radius:50%}
 .radio:checked{border:6px solid var(--brand)}
-.sw{flex:none;display:flex;align-items:center;width:44px;height:26px;padding:3px;border-radius:99px;background:#bdbdbd;transition:background-color .15s;position:relative}
-.sw::after{content:"";position:absolute;inset:-9px 0}
-.sw i{width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgb(0 0 0/25%);transition:transform .15s}
+.sw{flex:none;display:flex;align-items:center;width:44px;height:22px;padding:2px;border-radius:8px;background:#b4b4b4;transition:background-color .15s;position:relative}
+.sw::after{content:"";position:absolute;inset:-11px 0}
+.sw i{width:20px;height:18px;border-radius:6px;background:#fff;box-shadow:0 1px 2px rgb(0 0 0/28%);transition:transform .15s}
 .sw[aria-checked=true]{background:var(--brand)}
-.sw[aria-checked=true] i{transform:translateX(18px)}
+.sw[aria-checked=true] i{transform:translateX(20px)}
 
 /* status: always a word, with a dot */
 .st{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px 0 9px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line);background:var(--paper);font-size:13px;font-weight:550;white-space:nowrap}
@@ -238,8 +238,18 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 .cn{flex:1;min-width:0;min-height:44px;margin-left:-4px;padding:4px 8px;border-radius:var(--r1);font-weight:500;overflow-wrap:anywhere}
 .cn:hover{background:var(--fill)}
 .cn:is([aria-current],[aria-pressed=true]){background:var(--fill2);font-weight:600}
-.cr .seg button{width:48px;height:40px;position:relative}
-.cr .seg button::after{content:"";position:absolute;inset:-4px 0}
+/* the small switch: 44 x 22 to look at, 56 x 44 to tap */
+.csw{flex:none;display:grid;place-items:center end;width:56px;height:44px;padding-right:4px;border-radius:var(--r1)}
+.csw i{display:block;width:44px;height:22px;padding:2px;border-radius:8px;background:var(--part);transition:filter .12s}
+.csw b{display:block;width:20px;height:18px;border-radius:6px;background:#fff;box-shadow:0 1px 2px rgb(0 0 0/28%);transform:translateX(10px)}
+.csw.on i{background:var(--on)}
+.csw.on b{transform:translateX(20px)}
+.csw.off i{background:var(--off)}
+.csw.off b{transform:none}
+.csw.none i{background:var(--line2)}
+.csw:hover:not(:disabled) i{filter:brightness(1.12)}
+.csw:focus-visible{outline:0}
+.csw:focus-visible i{outline:2px solid var(--brand);outline-offset:2px}
 .sch{width:40px;color:var(--soft)}
 .sch.out{color:var(--part)}
 .pane>.btn.wide{margin:12px 0 4px}
@@ -393,6 +403,8 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 :is(.whyl button,.mi,.menu-i,.nmi2):hover,.nmi2.on{background:var(--fill)}
 .whyl [aria-checked=true],.mi[aria-current]{color:var(--brand);background:var(--brand-tint)}
 .vpop{z-index:90;min-width:200px;max-width:calc(100vw - 16px);max-height:min(560px,calc(100dvh - 24px))}
+.mt{padding:8px 12px 6px;font-size:13px;line-height:18px;font-weight:550;color:var(--soft)}
+.sheet .mt{display:none}
 .mi span:not(.lg){flex:1}
 .mi>span>small{display:block}
 .mi small{font-weight:400;color:var(--soft)}

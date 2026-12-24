@@ -41,6 +41,13 @@ function offOn(state, attrs, label, { busy, locked } = {}) {
     const b = (val, txt) => `<button type="button" ${attrs} data-val="${val}" aria-pressed="${state === val}" ${busy || locked ? 'disabled' : ''}>${busy === val ? ic('loader', 'spin') : locked && state === val ? ic('lock') : ''}${txt}</button>`;
     return `<div class="seg ${locked ? 'locked' : ''}" role="group" aria-label="${esc(label)}">${b('off', 'Off')}${b('on', 'On')}</div>`;
 }
+/** The small switch beside a category or quick section. Partly on: the knob rests in the middle and a tap asks which way to go. */
+function catSwitch(key, name, items) {
+    const st = allState(items), none = !items.some(i => !i.auto), at = st === 'on' ? 1 : st === 'off' ? 0 : .5, id = `data-key="${key}" data-at="${at}"`, knob = '<i><b></b></i>';
+    if (none) return `<button type="button" class="csw none" role="switch" aria-checked="false" aria-label="${esc(name)}" ${id} disabled>${knob}</button>`;
+    if (!st) return `<button type="button" class="csw half" data-half="${key}" ${id} aria-haspopup="dialog" aria-expanded="false" aria-label="${esc(name)} is partly on. Choose off or on" data-tip="Partly on">${knob}</button>`;
+    return `<button type="button" class="csw ${st}" role="switch" aria-checked="${st === 'on'}" aria-label="${esc(name)}" data-sec="${key}" data-val="${st === 'on' ? 'off' : 'on'}" ${id}>${knob}</button>`;
+}
 const allState = items => { const L = items.filter(i => !i.auto), is = k => L.length > 0 && L.every(i => summary(i).k === k); return is('on') ? 'on' : is('off') ? 'off' : ''; };
 
 /* ---------- top of the page */
@@ -128,24 +135,35 @@ function quickHTML() {
     const cur = act.find(g => g.id === S.qs);
     return `<section class="pane"><button type="button" class="paneh fold" id="qsBtn" aria-expanded="${S.qsOpen}"><span>${plural(act.length, 'Quick Section')}${cur && !S.qsOpen ? `<small>${esc(cur.name)}</small>` : ''}</span>${ic(S.qsOpen ? 'up' : 'down')}</button>${S.qsOpen ? `<div class="crows">${act.map(g => {
         const its = allItems().filter(i => g.ids.includes(i.id));
-        return `<div class="cr"><button type="button" class="cn" data-qs="${g.id}" aria-pressed="${S.qs === g.id}">${esc(g.name)}</button>${offOn(allState(its), `data-sec="qs-${g.id}"`, `Turn the whole of quick section ${g.name} off or on`)}</div>`;
+        return `<div class="cr"><button type="button" class="cn" data-qs="${g.id}" aria-pressed="${S.qs === g.id}">${esc(g.name)}</button>${catSwitch(`qs-${g.id}`, g.name, its)}</div>`;
     }).join('')}</div><button type="button" class="btn out wide" id="qsManage">${ic('tune')}Manage quick sections</button>` : ''}</section>`;
 }
 function catsHTML() {
     const L = cats(), secs = sections(), now = schedNow(), label = S.mode === 'addons' ? 'Add-on group' : 'Categor';
     return quickHTML() + `<section class="pane"><h2 class="paneh">${L.length} ${label}${S.mode === 'addons' ? (L.length === 1 ? '' : 's') : L.length === 1 ? 'y' : 'ies'}</h2><div class="crows">${L.map(c => {
         const s = secs.find(x => x.key === c.key), none = !S.qs && !(s && s.items.length);
-        return `<div class="cr ${none ? 'dim' : ''}"><button type="button" class="cn" data-cat="${c.key}" ${S.activeCat === c.key && !S.qs ? 'aria-current="true"' : ''}>${esc(c.name)}</button>${c.sched ? `<button type="button" class="ib sch ${now.on ? '' : 'out'}" data-sched="${esc(c.name)}" aria-label="${now.on ? 'Availability scheduled' : 'Scheduled time off'}: ${esc(c.name)}" data-tip="${now.on ? 'Availability scheduled' : 'Scheduled time off'}">${ic('clock')}</button>` : ''}${offOn(allState(c.items), `data-sec="${c.key}"`, `Turn the whole of ${c.name} off or on`)}</div>`;
+        return `<div class="cr ${none ? 'dim' : ''}"><button type="button" class="cn" data-cat="${c.key}" ${S.activeCat === c.key && !S.qs ? 'aria-current="true"' : ''}>${esc(c.name)}</button>${c.sched ? `<button type="button" class="ib sch ${now.on ? '' : 'out'}" data-sched="${esc(c.name)}" aria-label="${now.on ? 'Availability scheduled' : 'Scheduled time off'}: ${esc(c.name)}" data-tip="${now.on ? 'Availability scheduled' : 'Scheduled time off'}">${ic('clock')}</button>` : ''}${catSwitch(c.key, c.name, c.items)}</div>`;
     }).join('')}</div></section>`;
 }
 let catPanel = null;
+/** Draws the list again and slides the knobs that changed. */
+function paintCats(el) {
+    const was = {};
+    $$('.csw', el).forEach(b => was[b.dataset.key] = b.dataset.at);
+    el.innerHTML = catsHTML();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    $$('.csw', el).forEach(b => {
+        const from = was[b.dataset.key], to = b.dataset.at;
+        if (from !== undefined && from !== to) $('b', b).animate([from, to].map(x => ({ transform: `translateX(${x * 20}px)` })), { duration: 160, easing: 'ease-out' });
+    });
+}
 function renderCats() {
     const el = $('#cats'), y = el.scrollTop;
-    el.innerHTML = catsHTML();
+    paintCats(el);
     el.scrollTop = y;
     if (catPanel && catPanel.isConnected) {
         const b = $('.db', catPanel), top = b.scrollTop;
-        b.innerHTML = catsHTML();
+        paintCats(b);
         b.scrollTop = top;
     }
 }
@@ -256,7 +274,11 @@ const TAP = {
     cat(k) { if (catPanel) close(catPanel); if (S.qs) { S.qs = null; render(); } goCat(k); },
     fold(k) { if (!phone.matches) return; shut.has(k) ? shut.delete(k) : shut.add(k); renderList(); },
     item(id, d) { const it = item(id); if (it) itemState(it) === d.val ? toast(`${it.name} is already ${d.val}`, '', null, 'info') : itemAction(it, d.val); },
-    sec(k, d) { sectionAction(k, d.val); },
+    sec(k, d) { closeDD(); sectionAction(k, d.val); },
+    half(k, d, t) {
+        const name = $('.cn', t.parentElement).textContent;
+        openPop(t, `<p class="mt">${esc(name)} is partly on</p>` + menuRow(`data-sec="${k}" data-val="off"`, ic('off'), 'Turn all off') + menuRow(`data-sec="${k}" data-val="on"`, ic('on'), 'Turn all on'), `${name} is partly on`, 'menu');
+    },
     vpop(id, d, t) { openVars(t, item(id)); },
     rsn(id, d, t) { openReason(t, item(id)); },
     sk(k) { pickBrand(k); },
