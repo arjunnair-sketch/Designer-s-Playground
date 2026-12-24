@@ -194,7 +194,7 @@ function renderList() {
     const secs = sections().filter(s => s.items.length), noun = nounOf(), el = $('#list'), y = page.scrollTop, shown = secs.flatMap(s => s.items), scope = scopeName();
     const allOn = shown.length > 0 && shown.every(i => S.sel.has(i.id));
     el.className = `list ${S.mode === 'addons' ? 'noVar' : ''}`;
-    let h = `<div class="thead">${tick('data-ckevery', `Select every ${noun} shown`, allOn, shown.some(i => S.sel.has(i.id)))}<span>${noun === 'item' ? 'Item' : 'Add-on'}</span>${S.mode === 'items' ? '<span>Variations</span>' : ''}<span>Status</span><span>Off or on</span><span></span></div>`;
+    let h = `<div class="thead">${tick('data-ckevery', `Select every ${noun} shown`, allOn, shown.some(i => S.sel.has(i.id)))}<span>${noun === 'item' ? 'Item' : 'Add-on'}</span>${S.mode === 'items' ? '<span>Variations</span>' : ''}<span>Status</span><span>Actions</span><span></span></div>`;
     if (!secs.length) h += `<div class="empty">${ic('search-off')}<h3>No ${noun}s found</h3><p>${S.q ? `Nothing matches “${esc(S.q)}”. Check the spelling, or search by the online display name.` : 'Nothing matches this filter.'}</p><button type="button" class="btn out" id="resetAll">Clear search and filters</button></div>`;
     for (const s of secs) {
         const base = s.qs ? allItems().filter(i => s.qs.ids.includes(i.id)) : s.all, n = k => base.filter(i => summary(i).k === k).length, off = n('off'), part = n('partial'), folded = phone.matches && shut.has(s.key);

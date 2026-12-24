@@ -403,6 +403,9 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 :is(.whyl button,.mi,.menu-i,.nmi2):hover,.nmi2.on{background:var(--fill)}
 .whyl [aria-checked=true],.mi[aria-current]{color:var(--brand);background:var(--brand-tint)}
 .vpop{z-index:90;min-width:200px;max-width:calc(100vw - 16px);max-height:min(560px,calc(100dvh - 24px))}
+.mi .ic:has([href="#i-on"]){color:var(--on)}
+.mi .ic:has([href="#i-off"]){color:var(--off)}
+.mi .ic:has([href="#i-half"]){color:var(--part)}
 .mt{padding:8px 12px 6px;font-size:13px;line-height:18px;font-weight:550;color:var(--soft)}
 .sheet .mt{display:none}
 .mi span:not(.lg){flex:1}
