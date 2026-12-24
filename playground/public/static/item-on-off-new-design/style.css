@@ -80,7 +80,7 @@ small{font-size:13px;line-height:18px}
 
 /* status: always a word, with a dot */
 .st{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px 0 9px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line);background:var(--paper);font-size:13px;font-weight:550;white-space:nowrap}
-.dot{flex:none;width:7px;height:7px;border-radius:2px;background:#a3a3a3}
+.dot{flex:none;width:8px;height:8px;border-radius:50%;background:#a3a3a3}
 .dot.on{background:var(--on)}
 .dot.off{background:var(--off)}
 .dot.partial{background:var(--part)}
