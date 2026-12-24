@@ -637,6 +637,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
 .pop .ph h2{flex:1;font:600 18px/26px var(--font)}
 .pop .ph>.ms{font-size:22px;color:var(--text-alert)}
 .pop .pb{padding:0 16px;color:var(--text-secondary);display:flex;flex-direction:column;gap:12px}
+.pop .ph .ib{width:44px;height:44px;margin:-2px 0}
 .pop .ph+.pb{margin-top:-20px} 
 .pop .pb b{color:var(--text-primary);font-weight:600}
 .pop .pa{display:flex;gap:16px;padding:0 16px}
@@ -1766,7 +1767,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
         }
         const where = T.length === 1 ? esc(oneName(T[0].id)) : `${S.scope[c.id] ? '' : 'all '}${T.length} ${c.word}s`;
         offAsk(val, { icon: val === 'off' ? 'do_not_disturb_on' : 'check_circle', title: `Turn ${val} ${s.qs ? 'quick section' : S.mode === 'addons' ? 'group' : 'category'} “${s.name}”?`,
-            body: `<p>This turns ${val} <b>${plural(n, S.mode === 'addons' ? 'add-on' : 'item')}</b>${val === 'off' ? ', with all their variations,' : ''} ${c.prep === 'in' ? 'in' : 'for'} ${where}.</p>${base.length - n ? `<p>${base.length - n} already ${val} stay as they are.</p>` : ''}`,
+            body: val === 'off' ? `<p>${offWho(n, nounOf(), base.some(i => i.vars && summary(i).k !== 'off'))} off ${c.prep} ${where}.${base.length - n ? ` ${base.length - n} already off ${base.length - n === 1 ? 'stays as it is' : 'stay as they are'}.` : ''}</p>` : `<p>This turns on <b>${plural(n, nounOf())}</b> ${c.prep === 'in' ? 'in' : 'for'} ${where}.</p>${base.length - n ? `<p>${base.length - n} already on stay as they are.</p>` : ''}`,
             sec: 'Cancel', pri: `Turn ${val} ${plural(n, S.mode === 'addons' ? 'add-on' : 'item')}`, go: why => apply(base, null, T.map(t => t.id), val, null, why) });
     }
     function bulkAction(val, tids) {
@@ -1779,7 +1780,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
             return;
         }
         offAsk(val, { icon: val === 'off' ? 'do_not_disturb_on' : 'check_circle', title: `Turn ${val} ${plural(items.length, S.mode === 'addons' ? 'add-on' : 'item')}?`,
-            body: `<p>${val === 'off' ? 'All variations of these items are turned off ' : 'These turn on '}${c.prep === 'in' ? 'in' : 'for'} <b>${T.length === 1 ? esc(oneName(T[0])) : (T.length === c.T.length ? 'all ' : '') + T.length + ' ' + c.word + 's'}</b>.</p>${auto ? `<p class="note warn">${ic('inventory_2')}<span>${plural(auto, 'item')} ${auto === 1 ? 'follows' : 'follow'} live inventory and won't change.</span></p>` : ''}`,
+            body: `<p>${val === 'off' ? `${offWho(items.length - auto, nounOf(), items.some(i => i.vars && !i.auto))} off ${c.prep} ` : `These turn on ${c.prep === 'in' ? 'in' : 'for'} `}<b>${T.length === 1 ? esc(oneName(T[0])) : (T.length === c.T.length ? 'all ' : '') + T.length + ' ' + c.word + 's'}</b>.</p>${auto ? `<p class="note warn">${ic('inventory_2')}<span>${plural(auto, 'item')} ${auto === 1 ? 'follows' : 'follow'} live inventory and won't change.</span></p>` : ''}`,
             sec: 'Cancel', pri: `Turn ${val} ${plural(items.length - auto, S.mode === 'addons' ? 'add-on' : 'item')}`, go: why => { S.sel.clear(); apply(items, null, T, val, null, why); } });
     }
     const stack = [];
@@ -2033,12 +2034,13 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
         addEventListener('resize', place);
         p.onclose = () => removeEventListener('resize', place);
     }
-    function offAsk(val, { go, body, ...o }) {
+    const offWho = (n, noun, vars) => `<b>${plural(n, noun)}</b>${vars ? `, with all ${n > 1 ? 'their' : 'its'} variations,` : ''} ${n > 1 ? 'turn' : 'turns'}`;
+    function offAsk(val, { go, body, w = newWhy(), ...o }) {
         if (val !== 'off') {
             popup({ ...o, body, onPri: () => go() });
             return;
         }
-        const w = newWhy(), p = popup({ ...o, body: body + '<div data-why></div>', onPri: () => go(whyOf(w)) }), h = $('[data-why]', p), draw = () => { h.innerHTML = whyHTML(w); whyWire(w, h, draw); };
+        const p = popup({ ...o, body: body + '<p>Please confirm, and add a reason if you want to.</p><div data-why></div>', onPri: () => { const why = whyOf(w); close(p); go(why); } }), h = $('[data-why]', p), draw = () => { h.innerHTML = whyHTML(w); whyWire(w, h, draw); };
         draw();
     }
     const OFFT = [['2', '2 Hours'], ['4', '4 Hours'], ['8', '8 Hours'], ['24', '24 Hours'], ['nbd', 'Next Business Day'], ['custom', 'Custom']];
@@ -2053,7 +2055,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
         }
         return new Date(Date.now() + k * 3600000);
     }
-    function openOff({ items, title, same = 0, auto = 0, bulk, vis, tids, every, onGo }) {
+    function openOff({ items, title, same = 0, auto = 0, bulk, vis, tids, every, onGo, under }) {
         const c = every ? CH.find(x => x.id === 'online') : ch(), timed = c.id === 'online', noun = nounOf(), it = items[0], one = items.length === 1 && !title && !every;
         const pool = tids || every ? null : offPool(), pc = pool ? { ...c, ...pool } : c;
         const askT = !!pool && pool.T.length > 1, askV = one && !!it.vars && !vis;
@@ -2077,8 +2079,29 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
                 return `${c.prep} all ${k} ${esc(g.label)} stores`;
             return `${c.prep} ${k === m ? `all ${m}` : `${k} of ${m}`} ${pc.brand ? `${esc(pc.brand.label)} store` : c.word}s`;
         };
-        if (!timed && !askT && !askV && !tids) {
-            offAsk('off', { icon: 'do_not_disturb_on', title: `${name}?`, body: `<p>It turns off ${spot()}.</p>`, sec: 'Cancel', pri: 'Turn off', go: why => apply(items, null, [...st.t], 'off', null, why) });
+        const autoNote = () => auto ? `<div class="note warn" style="margin-top:8px">${ic('inventory_2')}<span>${plural(auto, noun)} ${auto === 1 ? 'follows' : 'follow'} live inventory and won't change.</span></div>` : '';
+        const askOff = over => {
+            const back = timed ? backFor(st.k, st.at) : null, L = st.v ? vOn() : null, vs = L && L.length < it.vars.length ? L : null;
+            const who = L ? `<b>${esc(L.length === it.vars.length && L.length > 2 ? `All ${L.length} variations` : andList(L.map(i => it.vars[i])))}</b> ${L.length > 1 ? 'turn' : 'turns'}`
+                : one ? 'It turns' : offWho(n, noun, every || items.some(i => i.vars));
+            const text = every ? `${who} off on Online, Offline, Dine QR and Takeaway. Only Online comes back on by itself, ${fmtBack(back)}.` : `${who} off ${spot()}.${back ? ` Back on ${fmtBack(back)}.` : ''}`;
+            offAsk('off', { icon: 'do_not_disturb_on', title: `${name}?`, body: `<p>${text}</p>${over ? '' : autoNote()}`, w: st.w, sec: over || under ? 'Go back' : 'Cancel', pri: one ? 'Turn off' : `Turn off ${plural(n, noun)}`, go: why => {
+                    if (st.k === 'custom' && back <= Date.now()) {
+                        draw();
+                        return;
+                    }
+                    [over, under].forEach(x => x && close(x));
+                    if (onGo) {
+                        onGo(back, why);
+                        return;
+                    }
+                    if (bulk)
+                        S.sel.clear();
+                    apply(items, vs, [...st.t], 'off', back, why);
+                } });
+        };
+        if (!timed && !askT && !askV) {
+            askOff();
             return;
         }
         const d = drawer('offd act');
@@ -2087,8 +2110,6 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
             if (every)
                 return `<div><img class="ilogo" src="assets/agg-all.svg" alt=""><span class="tx"><b>Online, Offline, Dine QR and Takeaway</b></span></div>`;
             const T = c.T.filter(t => st.t.has(t.id));
-            if (!timed)
-                return `<div>${ic('storefront')}<span class="tx">${T.length === 1 ? esc(oneName(T[0].id)) : `${T.length === c.T.length ? 'All ' : ''}${plural(T.length, c.word)}${T.length <= 6 ? `<small>${esc(T.map(t => t.label).join(', '))}</small>` : ''}`}</span></div>`;
             const g = tabGroups().find(g => T.every(t => g.T.includes(t))), nm = t => t.store || t.label;
             if (g)
                 return `<div>${logoHTML(g.key)}<span class="tx">${esc(g.label)}${T.length === 1 && !T[0].store ? '' : `<small>${T.length === 1 ? '' : T.length === g.T.length ? `All ${T.length} stores: ` : `${T.length} of ${g.T.length} stores: `}${esc(T.map(nm).join(', '))}</small>`}</span></div>`;
@@ -2118,13 +2139,12 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
         function draw() {
             const y = $('.db', d) ? $('.db', d).scrollTop : 0, fi = $$('button,input', d).indexOf(document.activeElement);
             const where = () => `<div class="dsec"><h4>Where should ${it1} turn off?<span class="r cnt">${st.t.size} of ${pc.T.length} ticked</span></h4>${tgtHTML(pc, st, one ? it : null)}</div>`;
-            const box = what() + (askT || !timed && !tids ? '' : place()), lock = locked(), rest = (askV ? varsHTML() : '') + whyHTML(st.w) + (askT ? where() : ''), opened = !lock && $('.offl[inert]', d);
-            const note = auto ? `<div class="note warn" style="margin-top:8px">${ic('inventory_2')}<span>${plural(auto, noun)} ${auto === 1 ? 'follows' : 'follow'} live inventory and won't change.</span></div>` : '';
+            const box = what() + (askT || !timed ? '' : place()), lock = locked(), rest = (askV ? varsHTML() : '') + (askT ? where() : ''), opened = !lock && $('.offl[inert]', d);
             const long = timed ? `<div class="dsec" style="border-top:0"><h4 class="offq"><span id="offq">How long should ${it1} stay off?</span>${when()}</h4>
         <div class="offt" role="radiogroup" aria-labelledby="offq">${OFFT.map(([k, l]) => `<button type="button" class="offo" role="radio" aria-checked="${st.k === k}" data-ok="${k}" ${k === 'custom' ? 'aria-haspopup="dialog"' : ''}>${k === 'custom' ? ic('calendar_month') : ''}${l}</button>`).join('')}</div>
         ${every ? `<p class="offh">This time is for Online. On ${esc(andList(every.rest))} they stay off until you turn them on.</p>` : ''}</div>` : '';
             d.innerHTML = `<div class="dh"><div class="tt"><h2>${esc(name)}</h2></div><button class="ib" data-x aria-label="Close">${ic('close')}</button></div>
-      <div class="db">${box ? `<div class="offb">${box}</div>` : ''}${note}${long}<div class="offl${opened ? ' opened' : ''}" ${lock ? 'inert' : ''}>${rest}</div></div>
+      <div class="db">${box ? `<div class="offb">${box}</div>` : ''}${autoNote()}${long}${rest ? `<div class="offl${opened ? ' opened' : ''}" ${lock ? 'inert' : ''}>${rest}</div>` : ''}</div>
       ${askT || askV ? `<p class="offs" aria-live="polite">${sum()}</p>` : ''}
       <div class="df"><button class="btn out lg" data-oc>Cancel</button><button class="btn pri lg" data-ogo ${ready() && (st.t.size || every) ? '' : 'disabled'}>${ic('do_not_disturb_on')}Turn off</button></div>`;
             $('.db', d).scrollTop = y;
@@ -2147,7 +2167,6 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
             }
             if (askT)
                 tgtWire(pc, st, d, draw);
-            whyWire(st.w, d, draw);
             const go = $('[data-ogo]', d);
             if (go)
                 go.onclick = () => {
@@ -2155,15 +2174,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
                         draw();
                         return;
                     }
-                    const back = timed ? backFor(st.k, st.at) : null, L = st.v ? vOn() : null, vs = L && L.length < it.vars.length ? L : null, why = whyOf(st.w);
-                    close(d);
-                    if (onGo) {
-                        onGo(back, why);
-                        return;
-                    }
-                    if (bulk)
-                        S.sel.clear();
-                    apply(items, vs, [...st.t], 'off', back, why);
+                    askOff(d);
                 };
             if (fi > -1) {
                 const f = $$('button,input', d)[fi];
@@ -2329,8 +2340,10 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
                 const vis = bulk || !it.vars ? null : [...st.v].sort();
                 const tids = [...st.t];
                 if (val === 'off') {
-                    close(d);
-                    openOff({ items: items.filter(i => !i.auto), auto: items.filter(i => i.auto).length, bulk, vis, tids });
+                    const long = c.id === 'online';
+                    if (long)
+                        close(d);
+                    openOff({ items: items.filter(i => !i.auto), auto: items.filter(i => i.auto).length, bulk, vis, tids, under: long ? null : d });
                     return;
                 }
                 close(d);
