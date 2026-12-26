@@ -30,14 +30,14 @@ const NAV = [
 {
     const HERE = NAV[1], PAGE = 'Menu on/off', KEY = 'menuonoff.sidepanel.2';
     const b = $('#bill'), side = $('#bside'), rail = $('#nrail'), opts = $('#nopts');
-    const wide = matchMedia('(min-width:1360px)'), small = matchMedia('(max-width:1099px)');
+    const wide = matchMedia('(min-width:1360px)'), roomy = matchMedia('(min-width:1800px)'), small = matchMedia('(max-width:1099px)');
     const nic = n => `<svg class="nmi" aria-hidden="true"><use href="#m-${n}"/></svg>`;
-    let open = true, chosen = HERE, peek = null, shown = null, timer = 0;
+    let open = null, chosen = HERE, peek = null, shown = null, timer = 0;
     try {
-        open = (localStorage.getItem(KEY) || (innerWidth < 1600 ? 'closed' : 'open')) !== 'closed'; // folded on laptops: the list needs the room
+        open = { open: true, closed: false }[localStorage.getItem(KEY)] ?? null; // null: no choice yet, so it opens only on a big screen
     }
     catch (e) { }
-    const pinned = () => open && wide.matches, drawer = () => b.classList.contains('nav');
+    const pinned = () => wide.matches && (open ?? roomy.matches), drawer = () => b.classList.contains('nav');
     const soon = (ms, fn) => { clearTimeout(timer); timer = setTimeout(fn, ms); };
     function pages(q = '') {
         q = q.trim().toLowerCase();
@@ -146,7 +146,7 @@ const NAV = [
         if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'b' && wide.matches) {
             e.preventDefault();
             chosen = HERE;
-            pin(!open);
+            pin(!pinned());
             return;
         }
         if (e.key === 'Escape' && !stack.length && (peek || drawer())) {
@@ -162,7 +162,7 @@ const NAV = [
     }, true);
     small.addEventListener('change', () => { if (drawer())
         menu(false); });
-    wide.addEventListener('change', () => { peek = null; draw(); settle(); });
+    [wide, roomy].forEach(q => q.addEventListener('change', () => { peek = null; draw(); settle(); }));
     draw();
 }
 {
