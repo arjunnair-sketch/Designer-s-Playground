@@ -75,17 +75,15 @@ function renderInts() {
     }
     const tab = (key, logo, label, n, tip = '') => `<button type="button" class="bt" data-sk="${esc(key)}" aria-pressed="${all ? key === 'all' : !!sg && sg.key === key}" ${tip ? `data-tip="${esc(tip)}"` : ''}>${logo}${esc(label)}${n > 1 ? `<small>${n}</small>` : ''}</button>`;
     const logo = g => on ? `<span class="lg">${logoHTML(g.key)}${storeDots(g)}</span>` : '';
-    const tabs = tab('all', on ? LOGO_ALL : '', 'All', T.length) + tabGroups().map(g => {
+    const tabs = tab('all', on ? LOGO_ALL : '', 'All', T.length, `Off and On change all ${T.length} ${c.word}s`) + tabGroups().map(g => {
         const off = on ? g.T.filter(t => t.online === false).length : 0;
         return tab(g.key, logo(g), g.label, g.T.length, off ? (off === g.T.length ? `${g.label}: store offline` : `${g.label}: ${off} of ${g.T.length} stores offline`) : '');
     }).join('');
-    const strip = all ? `<p class="say">${ic('info')}<span>Off and On change <b>all ${T.length} ${c.word}s</b>. Pick ${on ? 'a brand' : 'an area'} to change only ${on ? 'one of its stores' : 'that area'}.</span></p>`
-        : sg && sg.T.length > 1 ? sg.T.map(t => `<button type="button" class="store" role="radio" data-st="${t.id}" aria-checked="${Ts.some(x => x.id === t.id)}">${odot(t.online === false ? 1 : 0, 1)}${esc(t.store || t.label)}</button>`).join('')
-        : `<p class="say">${ic('info')}<span>Off and On change only <b>${esc(sg ? (on && sg.T[0].store ? `${sg.label}, ${sg.T[0].store}` : sg.label) : plural(Ts.length, c.word))}</b>.</span></p>`;
+    const strip = all || !sg || sg.T.length < 2 ? '' : sg.T.map(t => `<button type="button" class="store" role="radio" data-st="${t.id}" aria-checked="${Ts.some(x => x.id === t.id)}">${odot(t.online === false ? 1 : 0, 1)}${esc(t.store || t.label)}</button>`).join('');
     el.innerHTML = `<div class="irow">${mode}<i class="vline"></i>
       <button type="button" class="btn out pick" id="intPick" aria-haspopup="dialog" aria-expanded="false">${all || !sg ? (on ? LOGO_ALL : '') : logo(sg)}<span>${all ? `All ${c.word}s` : esc(sg ? sg.label : plural(Ts.length, c.word))}</span>${ic('down')}</button>
       <div class="twrap"><button type="button" class="arr l" data-tscroll="-1" aria-label="Show earlier ${c.word}s" hidden>${ic('left')}</button><div class="tscroll" id="tscroll" role="group" aria-label="Choose ${c.word}s">${tabs}</div><button type="button" class="arr r" data-tscroll="1" aria-label="Show more ${c.word}s" hidden>${ic('right')}</button></div></div>
-      <div class="strip" ${!all && sg && sg.T.length > 1 ? `role="radiogroup" aria-label="${esc(sg.label)} stores"` : ''}>${strip}</div>`;
+      ${strip ? `<div class="strip" role="radiogroup" aria-label="${esc(sg.label)} stores">${strip}</div>` : ''}`;
     const sc = $('#tscroll'), cur = $('.bt[aria-pressed=true]', sc);
     sc.scrollLeft = S.tsx;
     if (cur && sc.clientWidth) {
@@ -107,6 +105,7 @@ function place() {
     sc.classList.toggle('fl', l);
     sc.classList.toggle('fr', r);
     const cur = $('.bt[aria-pressed=true]', sc), a = cur && cur.getBoundingClientRect(), v = sc.getBoundingClientRect(), mid = cur && a.left + a.width / 2;
+    if (!strip) return;
     strip.classList.toggle('to', !!cur && mid > v.left + 12 && mid < v.right - 12);
     if (cur) strip.style.setProperty('--gx', mid - strip.getBoundingClientRect().left + 'px');
 }
@@ -116,7 +115,7 @@ const filterList = () => [['all', `All ${nounOf()}s`, 'list'], ['on', `On ${noun
 function renderFilters() {
     const n = counts(), more = [...MORE_FILTERS, ['paneer', 'Uses paneer', 'box']].find(([k]) => k === S.f), q = S.qs && QS.find(g => g.id === S.qs);
     const picked = (attr, icon, label, c) => `<button type="button" class="fchip" aria-pressed="true" ${attr} aria-label="Remove ${esc(label)}">${ic(icon)}${esc(label)}${c === undefined ? '' : `<small>${c}</small>`}${ic('close')}</button>`;
-    $('#chips').innerHTML = filterList().map(([k, l]) => `<button type="button" class="fchip main" data-f="${k}" aria-pressed="${S.f === k}">${l}<small>${n[k]}</small></button>`).join('')
+    $('#chips').innerHTML = `<div class="toggle ftog">${filterList().map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${S.f === k}">${l}<small>${n[k]}</small></button>`).join('')}</div>`
         + (more ? picked('data-f="all"', more[2], more[1], n[more[0]]) : '') + (q ? picked('data-qsclear', 'bolt', q.name) : '')
         + `<button type="button" class="fchip main" id="moreF" aria-haspopup="dialog" aria-expanded="false">More filters${ic('down')}</button>`;
     const f = $('#filtBtn'), cur = [...filterList(), ...MORE_FILTERS].find(([k]) => k === S.f);
@@ -184,7 +183,7 @@ function rowHTML(it) {
     return `<div class="row ${it.busy ? 'busy' : ''} ${S.sel.has(it.id) ? 'sel' : ''}" data-id="${it.id}">
       ${tick(`data-ck="${it.id}" ${it.busy ? 'disabled' : ''}`, `Select ${it.name}`, S.sel.has(it.id))}
       <div class="nm"><button type="button" class="name" data-open="${it.id}">${esc(it.name)}</button>${S.qs ? `<small>${esc(it.cat)}</small>` : ''}</div>
-      ${items ? `<div class="var">${it.vars ? `<button type="button" class="btn out vbtn" data-vpop="${it.id}" aria-haspopup="dialog" aria-expanded="false">${plural(it.vars.length, 'variation')}${ic('down')}</button>` : '<span class="none" aria-label="No variations">–</span>'}</div>` : ''}
+      ${items ? `<div class="var">${it.vars ? `<button type="button" class="btn out vbtn" data-vpop="${it.id}" aria-haspopup="dialog" aria-expanded="false">${plural(it.vars.length, 'variation')}${ic('down')}</button>` : ''}</div>` : ''}
       <div class="stat">${statusCell(it)}</div>
       ${offOn(st === 'partial' ? '' : st, `data-item="${it.id}"`, `Turn ${it.name} off or on`, { busy: it.busy, locked: !!it.auto })}
       <button type="button" class="ib dots" data-more="${it.id}" aria-haspopup="dialog" aria-expanded="false" aria-label="More for this ${noun}: ${esc(it.name)}" ${it.busy ? 'disabled' : ''}>${ic('more')}</button>

@@ -28,13 +28,13 @@ const NAV = [
     { t: 'Aggregator Center', sh: 'Aggregator', i: 'aggregator', s: [[null, ['Zomato', 'Swiggy']]] }
 ];
 {
-    const HERE = NAV[1], PAGE = 'Menu on/off', KEY = 'menuonoff.sidepanel';
+    const HERE = NAV[1], PAGE = 'Menu on/off', KEY = 'menuonoff.sidepanel.2';
     const b = $('#bill'), side = $('#bside'), rail = $('#nrail'), opts = $('#nopts');
     const wide = matchMedia('(min-width:1360px)'), small = matchMedia('(max-width:1099px)');
     const nic = n => `<svg class="nmi" aria-hidden="true"><use href="#m-${n}"/></svg>`;
     let open = true, chosen = HERE, peek = null, shown = null, timer = 0;
     try {
-        open = localStorage.getItem(KEY) !== 'closed';
+        open = (localStorage.getItem(KEY) || (innerWidth < 1600 ? 'closed' : 'open')) !== 'closed'; // folded on laptops: the list needs the room
     }
     catch (e) { }
     const pinned = () => open && wide.matches, drawer = () => b.classList.contains('nav');
